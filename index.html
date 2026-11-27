@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بیرون از ماجرا — بازی جاسوس گروهی</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#0B1120;--card:#141c30;--card2:#1c2742;--tx:#eef2ff;--mu:#9aa6c4;--ac:#f5b942;--ac2:#38d6b0;--bad:#ff5d73;--bd:#27334f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f5fb;--card:#fff;--card2:#eef1fa;--tx:#141a2e;--mu:#5d6785;--bd:#d9dff0;color-scheme:light}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(1000px 500px at 50% -10%,rgba(245,185,66,.12),transparent),var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;line-height:1.7;min-height:100vh}
+#app{max-width:620px;margin:0 auto;padding:18px 16px 40px;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(1.9rem,8vw,2.6rem);margin:.2em 0;font-weight:800;line-height:1.3}
+h1 em{font-style:normal;color:var(--ac)}
+h2{font-size:1.1rem;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+h2 small{color:var(--mu);font-weight:400;font-size:.85rem}
+p{margin:.4em 0;color:var(--mu)}
+.hero{text-align:center;padding:14px 0 6px}
+.logo{font-size:3.4rem;filter:drop-shadow(0 6px 20px rgba(245,185,66,.4))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;margin:14px 0}
+.row{display:flex;gap:8px;margin-top:10px}
+input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--bd);color:var(--tx);border-radius:14px;padding:12px 14px;font:inherit;font-size:1rem}
+input:focus{outline:2px solid var(--ac)}
+.btn{background:var(--ac);color:#1a1405;border:0;border-radius:14px;padding:13px 20px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.big{width:100%;padding:16px;font-size:1.1rem;margin-top:12px}
+.btn.alt{background:var(--card2);color:var(--tx);border:1px solid var(--bd)}
+.btn.good{background:var(--ac2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:10px}
+.chip{background:var(--card2);border:1px solid var(--bd);border-radius:999px;padding:6px 8px 6px 14px;display:inline-flex;gap:8px;align-items:center}
+.chip button{background:none;border:0;color:var(--bad);font-size:1.2rem;cursor:pointer;line-height:1}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{background:var(--card2);border:2px solid transparent;border-radius:16px;padding:12px 4px;color:var(--tx);font:inherit;cursor:pointer;text-align:center}
+.cat span{display:block;font-size:1.7rem}
+.cat.on{border-color:var(--ac);background:rgba(245,185,66,.12)}
+.stage{text-align:center;padding:22px 8px}
+.big-emoji{font-size:4.2rem}
+.role{border-radius:24px;padding:30px 18px;text-align:center;margin:16px 0;border:2px solid}
+.role.in{background:rgba(56,214,176,.1);border-color:var(--ac2)}
+.role.out{background:rgba(255,93,115,.1);border-color:var(--bad)}
+.word{font-size:2.4rem;font-weight:800;color:var(--ac);margin:8px 0}
+.pill{display:inline-block;background:var(--card2);border-radius:999px;padding:4px 14px;color:var(--mu);font-size:.9rem}
+.bar{height:6px;background:var(--card2);border-radius:9px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .4s}
+.qbox{font-size:1.35rem;font-weight:600;line-height:2}
+.qbox b{color:var(--ac)}.qbox u{color:var(--ac2);text-decoration:none;font-weight:800}
+.opt{display:block;width:100%;text-align:start;background:var(--card2);border:2px solid var(--bd);color:var(--tx);border-radius:14px;padding:14px 16px;margin:8px 0;font:inherit;font-size:1.05rem;cursor:pointer}
+.opt.on{border-color:var(--ac);background:rgba(245,185,66,.14)}
+.tally{display:flex;align-items:center;gap:10px;margin:10px 0}
+.tally .nm{width:5.5em;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tally .tr{flex:1;background:var(--card2);border-radius:9px;height:22px;overflow:hidden}
+.tally .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),#ff8a4c);border-radius:9px;transition:width .6s}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;text-align:start;border-bottom:1px solid var(--bd)}
+th{color:var(--mu);font-weight:400;font-size:.85rem}
+details summary{cursor:pointer;font-weight:600}
+details ol{color:var(--mu);padding-inline-start:20px;margin:10px 0 0}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;z-index:9}
+.win{font-size:1.6rem;font-weight:800}
+.ghost{background:none;border:0;color:var(--mu);font:inherit;cursor:pointer;text-decoration:underline;display:block;margin:14px auto 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const CATS=[
+{id:'food',n:'غذا',i:'🍲',w:['قورمه‌سبزی','قیمه','چلوکباب','آش رشته','فسنجان','زرشک‌پلو','عدس‌پلو','دیزی','کوکو سبزی','کشک بادمجان','میرزاقاسمی','تاچین','سمنو','باقلاپلو','فلافل','پیتزا','همبرگر','سوشی','حلیم','کباب کوبیده']},
+{id:'animal',n:'حیوانات',i:'🐪',w:['شیر','فیل','زرافه','پنگوئن','دلفین','کوسه','عقاب','شتر','گربه','سگ','خرس قطبی','میمون','پلنگ','طاووس','لک‌لک','لاک‌پشت','کانگورو','خفاش','اسب','گرگ']},
+{id:'cloth',n:'لباس',i:'👔',w:['کت','کراوات','مانتو','شلوار جین','کلاه','شال','دمپایی','کفش ورزشی','جوراب','دستکش','پیراهن','سارافون','کاپشن','عینک آفتابی','ساعت مچی','کمربند','چادر','لباس خواب','مایو','کفش پاشنه‌بلند']},
+{id:'foot',n:'فوتبال',i:'⚽',w:['پرسپولیس','استقلال','مسی','رونالدو','جام جهانی','پنالتی','آفساید','داور','دروازه‌بان','کارت قرمز','سپاهان','تراکتور','بارسلونا','رئال مادرید','علی دایی','مهدی طارمی','ورزشگاه آزادی','ضربه کرنر','هتریک','نیمکت ذخیره']},
+{id:'city',n:'شهرها و جاها',i:'📍',w:['تهران','اصفهان','شیراز','تبریز','مشهد','کیش','رشت','یزد','برج میلاد','تخت جمشید','نقش جهان','دریاچه ارومیه','دماوند','پاریس','استانبول','دبی','برج ایفل','نیویورک','توکیو','قشم']},
+{id:'char',n:'شخصیت‌ها',i:'🦸',w:['رستم','حافظ','سعدی','مولانا','کوروش','شرلوک هولمز','بتمن','سوپرمن','اسپایدرمن','میکی‌ماوس','بابا برفی','پینوکیو','سیندرلا','علاءالدین','سیاوش','ماهی سیاه کوچولو','عمو پورنگ','هالک','آیرون من','هری پاتر']},
+{id:'game',n:'بازی‌ها',i:'🎮',w:['شطرنج','منچ','مافیا','مونوپولی','پابجی','فورتنایت','ماینکرفت','فیفا','کلش آف کلنز','تخته نرد','دوز','حکم','پاسور','مار و پله','گل یا پوچ','لی‌لی','قایم‌باشک','آنو','اسکرابل','پلی‌استیشن']},
+{id:'car',n:'خودروها',i:'🚗',w:['پژو ۲۰۶','پراید','سمند','دنا','تیبا','بنز','بی‌ام‌و','لندکروزر','پورشه','فراری','لامبورگینی','تسلا','هیوندای','کیا','مزدا ۳','ساینا','پیکان','جیپ','کامیون','موتورسیکلت']}
+];
+const $=s=>document.querySelector(s);
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function load(){try{return JSON.parse(localStorage.getItem('bm_players')||'[]')}catch(e){return[]}}
+function save(){try{localStorage.setItem('bm_players',JSON.stringify(S.players))}catch(e){}}
+const S={screen:'home',players:load().slice(0,8),cat:'random',scores:{},g:null,sel:null};
+const P=i=>esc(S.players[i]);
+
+function go(s){S.screen=s;S.sel=null;const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';a.innerHTML=V[s]();window.scrollTo(0,0)}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
+
+function add(){const el=$('#nm');const v=el.value.trim();if(!v)return;
+ if(S.players.length>=8)return toast('حداکثر ۸ بازیکن');
+ if(S.players.includes(v))return toast('این نام تکراری است');
+ S.players.push(v);save();go('home');$('#nm').focus()}
+function rm(i){S.players.splice(i,1);save();go('home')}
+function pickCat(id){S.cat=id;go('home')}
+
+function start(){
+ const c=S.cat==='random'?CATS[Math.random()*CATS.length|0]:CATS.find(x=>x.id===S.cat);
+ const n=S.players.length;
+ S.g={cat:c,word:c.w[Math.random()*c.w.length|0],imp:Math.random()*n|0,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
+ go('pass')}
+const pairs=()=>{const o=S.g.order,n=o.length;return o.map((a,k)=>[a,o[(k+1)%n]])};
+
+function sel(i){S.sel=i;document.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));$('#ok').disabled=false}
+
+function nextRole(){S.g.ri++;S.g.ri>=S.players.length?go('ask'):go('pass')}
+function nextQ(){S.g.qi++;go('ask')}
+function newRound(){S.g.order=sh(S.g.order);S.g.qi=0;go('ask')}
+function castVote(){S.g.votes.push(S.sel);S.g.vi++;S.g.vi>=S.players.length?go('tally'):go('vpass')}
+function tallyInfo(){const n=S.players.length,c=Array(n).fill(0);S.g.votes.forEach(v=>c[v]++);
+ const m=Math.max(...c),tops=c.map((x,i)=>x===m?i:-1).filter(i=>i>=0);
+ return{c,m,caught:tops.length===1&&tops[0]===S.g.imp}}
+function afterReveal(){const t=tallyInfo();
+ if(t.caught){const g=S.g;g.opts=sh([g.word,...sh(g.cat.w.filter(x=>x!==g.word)).slice(0,3)]);go('guess')}
+ else finish(true,false)}
+function guess(){finish(S.g.opts[S.sel]===S.g.word,true)}
+function finish(impWins,guessed){const g=S.g;g.impWins=impWins;g.guessed=guessed;
+ S.players.forEach((p,i)=>{S.scores[p]=(S.scores[p]||0)+(i===g.imp?(impWins?2:0):(impWins?0:1))});
+ go('result')}
+function share(){const g=S.g;
+ const t=`🕵️ بیرون از ماجرا\nکلمه: ${g.word} (${g.cat.n})\nبیرون از ماجرا: ${S.players[g.imp]}\nنتیجه: ${g.impWins?'جاسوس برنده شد!':'گروه جاسوس را پیدا کرد!'}`;
+ if(navigator.share)navigator.share({text:t}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('نتیجه کپی شد'),()=>toast('کپی نشد'));
+ else toast('اشتراک‌گذاری پشتیبانی نمی‌شود')}
+function again(){start()}
+
+const prog=(a,b)=>`<div class="bar"><i style="width:${a/b*100}%"></i></div>`;
+
+const V={
+home:()=>`
+<header class="hero"><div class="logo">🕵️</div><h1>بیرون از <em>ماجرا</em></h1>
+<p>همه کلمه‌ی مخفی را می‌دانند، جز یک نفر! سؤال بپرسید، شک کنید، رأی بدهید و جاسوس را پیدا کنید.</p></header>
+<section class="card"><h2>بازیکنان <small>${fa(S.players.length)} از ۸ · حداقل ۳ نفر</small></h2>
+<div class="chips">${S.players.map((p,i)=>`<span class="chip">${esc(p)}<button aria-label="حذف" onclick="rm(${i})">×</button></span>`).join('')}</div>
+<div class="row"><input id="nm" maxlength="14" placeholder="نام بازیکن…" autocomplete="off" onkeydown="if(event.key==='Enter')add()"><button class="btn" onclick="add()">افزودن</button></div></section>
+<section class="card"><h2>دسته‌بندی</h2><div class="cats">
+<button class="cat ${S.cat==='random'?'on':''}" onclick="pickCat('random')"><span>🎲</span>تصادفی</button>
+${CATS.map(c=>`<button class="cat ${S.cat===c.id?'on':''}" onclick="pickCat('${c.id}')"><span>${c.i}</span>${c.n}</button>`).join('')}
+</div></section>
+<button class="btn big" ${S.players.length<3?'disabled':''} onclick="start()">شروع بازی</button>
+${Object.keys(S.scores).length?`<button class="ghost" onclick="S.scores={};go('home')">پاک کردن امتیازها</button>`:''}
+<section class="card"><details><summary>قوانین بازی</summary><ol>
+<li>هر بازیکن به‌نوبت نقش مخفی‌اش را می‌بیند: کلمه‌ی سری یا «بیرون از ماجرا».</li>
+<li>به‌ترتیب، هر نفر از نفر بعدی یک سؤال درباره‌ی کلمه می‌پرسد، بدون اینکه خود کلمه را بگوید.</li>
+<li>همه مخفیانه به مشکوک‌ترین نفر رأی می‌دهند.</li>
+<li>اگر جاسوس بیشترین رأی را بیاورد، فرصت دارد کلمه را از بین ۴ گزینه حدس بزند.</li>
+<li>جاسوس با لو نرفتن یا حدس درست برنده می‌شود (۲ امتیاز)، وگرنه بقیه هرکدام ۱ امتیاز می‌گیرند.</li></ol></details></section>`,
+
+pass:()=>{const g=S.g;return `${prog(g.ri,S.players.length)}
+<div class="card stage"><div class="big-emoji">📱</div><h1>گوشی را بده به <em>${P(g.ri)}</em></h1>
+<p>فقط ${P(g.ri)} حق دیدن صفحه‌ی بعد را دارد. بقیه چشم‌هایشان را ببندند!</p>
+<button class="btn big" onclick="go('role')">آماده‌ام، نقشم را نشان بده</button></div>`},
+
+role:()=>{const g=S.g,out=g.ri===g.imp;return `${prog(g.ri+1,S.players.length)}
+<p style="text-align:center">${P(g.ri)}</p>
+${out?`<div class="role out"><div class="big-emoji">🕵️</div><h1>تو بیرون از ماجرایی!</h1>
+<p>کلمه را نمی‌دانی. فقط دسته‌بندی را می‌دانی:</p><span class="pill">${g.cat.i} ${g.cat.n}</span>
+<p style="margin-top:14px">وانمود کن می‌دانی و قبل از لو رفتن حدس بزن!</p></div>`
+:`<div class="role in"><div class="big-emoji">✅</div><h1>تو داخل ماجرایی</h1>
+<p>کلمه‌ی مخفی:</p><div class="word">${esc(g.word)}</div><span class="pill">${g.cat.i} ${g.cat.n}</span>
+<p style="margin-top:14px">آن‌قدر بروز نده که جاسوس بفهمد!</p></div>`}
+<button class="btn big" onclick="nextRole()">فهمیدم، مخفی کن</button>`},
+
+ask:()=>{const g=S.g,ps=pairs(),n=ps.length,last=g.qi>=n-1,[a,b]=ps[Math.min(g.qi,n-1)];return `${prog(g.qi+1,n)}
+<div class="card stage"><span class="pill">سؤال ${fa(g.qi+1)} از ${fa(n)}</span>
+<div class="big-emoji">💬</div>
+<div class="qbox"><b>${esc(S.players[a])}</b><br>یک سؤال درباره‌ی کلمه بپرسد از<br><u>${esc(S.players[b])}</u></div>
+<p>جواب کوتاه و باهوشانه بدهید، نه خیلی روشن و نه مبهم!</p>
+${last?`<button class="btn big" onclick="go('vpass')">🗳️ شروع رأی‌گیری</button><button class="btn big alt" onclick="newRound()">یک دور سؤال دیگر</button>`
+:`<button class="btn big" onclick="nextQ()">سؤال بعدی</button><button class="ghost" onclick="go('vpass')">رفتن به رأی‌گیری</button>`}</div>`},
+
+vpass:()=>{const g=S.g;return `${prog(g.vi,S.players.length)}
+<div class="card stage"><div class="big-emoji">🗳️</div><h1>رأی‌گیری مخفی</h1>
+<p>گوشی را بده به</p><div class="word">${P(g.vi)}</div>
+<button class="btn big" onclick="go('vsel')">آماده‌ام</button></div>`},
+
+vsel:()=>{const g=S.g;return `${prog(g.vi+1,S.players.length)}
+<div class="card"><h2>${P(g.vi)}، به نظرت چه کسی بیرون از ماجراست؟</h2>
+${S.players.map((p,i)=>i===g.vi?'':`<button class="opt" data-i="${i}" onclick="sel(${i})">${esc(p)}</button>`).join('')}
+<button class="btn big" id="ok" disabled onclick="castVote()">ثبت رأی</button></div>`},
+
+tally:()=>{const t=tallyInfo(),n=S.players.length;
+ return `<div class="card"><h2>نتیجه‌ی رأی‌گیری</h2>
+${S.players.map((p,i)=>({p,i,c:t.c[i]})).sort((a,b)=>b.c-a.c).map(x=>`<div class="tally"><span class="nm">${esc(x.p)}</span><div class="tr"><i style="width:${x.c/Math.max(1,t.m)*100}%"></i></div><b>${fa(x.c)}</b></div>`).join('')}
+<button class="btn big" onclick="go('reveal')">🕵️ جاسوس را افشا کن</button></div>`},
+
+reveal:()=>{const g=S.g,t=tallyInfo();return `<div class="card stage"><div class="big-emoji">🕵️</div>
+<p>بیرون از ماجرا کسی بود که…</p><div class="word">${P(g.imp)}</div>
+<p>${t.caught?'گروه او را درست پیدا کرد! ولی هنوز یک فرصت دارد…':'بیشترین رأی به او نرسید و از دست گروه در رفت!'}</p>
+<button class="btn big" onclick="afterReveal()">ادامه</button></div>`},
+
+guess:()=>{const g=S.g;return `<div class="card"><h2>${P(g.imp)}، کلمه‌ی مخفی چه بود؟ <small>${g.cat.i} ${g.cat.n}</small></h2>
+<p>اگر درست حدس بزنی با وجود لو رفتن برنده‌ای!</p>
+${g.opts.map((o,i)=>`<button class="opt" data-i="${i}" onclick="sel(${i})">${esc(o)}</button>`).join('')}
+<button class="btn big" id="ok" disabled onclick="guess()">ثبت حدس</button></div>`},
+
+result:()=>{const g=S.g,w=g.impWins;return `<div class="card stage"><div class="big-emoji">${w?'🕵️':'🎉'}</div>
+<div class="win" style="color:${w?'var(--bad)':'var(--ac2)'}">${w?'جاسوس برنده شد!':'گروه برنده شد!'}</div>
+<p>${g.guessed?(w?'جاسوس لو رفت ولی کلمه را درست حدس زد.':'جاسوس لو رفت و کلمه را اشتباه حدس زد.'):'جاسوس از لو رفتن جان سالم به در برد.'}</p>
+<p>کلمه: <b style="color:var(--ac)">${esc(g.word)}</b> · ${g.cat.i} ${g.cat.n}<br>بیرون از ماجرا: <b>${P(g.imp)}</b></p></div>
+<div class="card"><h2>جدول امتیازها</h2><table><tr><th>بازیکن</th><th>امتیاز</th></tr>
+${[...S.players].sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0)).map(p=>`<tr><td>${esc(p)}</td><td>${fa(S.scores[p]||0)}</td></tr>`).join('')}</table></div>
+<button class="btn big" onclick="again()">🔁 دور بعد</button>
+<button class="btn big alt" onclick="share()">📤 اشتراک نتیجه</button>
+<button class="ghost" onclick="go('home')">تغییر بازیکنان و دسته‌بندی</button>`}
+};
+go('home');
+</script>
+</body>
+</html>
