@@ -51,6 +51,7 @@ input:focus{outline:2px solid var(--ac)}
 .btn.sq{width:48px;padding:0;flex:none}
 .btn.big{width:100%;padding:16px;font-size:1.05rem;margin-top:12px}
 .btn.alt{background:var(--card2);color:var(--tx)}
+.btn.sm{padding:10px 14px;font-size:.92rem;flex:1}
 .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .cat{background:var(--card);border:1.5px solid var(--bd);border-radius:22px;padding:14px 6px 12px;color:var(--tx);font:inherit;font-size:.9rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
 .cat .ct{width:46px;height:46px;border-radius:15px;background:var(--card2);display:grid;place-items:center;color:var(--acx)}
@@ -58,8 +59,8 @@ input:focus{outline:2px solid var(--ac)}
 .cat.on .ct{background:var(--ac);color:var(--on)}
 .dock{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);z-index:5;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
 body.home .dock{display:block}
-.nav{display:flex;gap:6px;background:var(--nav);border:1px solid var(--bd);border-radius:28px;padding:8px}
-.nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:.78rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:20px;cursor:pointer}
+.nav{display:flex;gap:4px;background:var(--nav);border:1px solid var(--bd);border-radius:28px;padding:8px}
+.nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:.74rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:20px;cursor:pointer}
 .nav button.on{color:var(--on);background:var(--ac);font-weight:800}
 .fab{position:absolute;inset-inline-start:18px;bottom:100%;margin-bottom:12px;background:var(--ac);color:var(--on);border:0;border-radius:20px;padding:14px 22px;font:inherit;font-weight:800;font-size:1rem;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .fab:disabled{opacity:.55;cursor:not-allowed}
@@ -94,6 +95,16 @@ body.home .dock{display:block}
 .win{font-size:1.6rem;font-weight:800}
 .toast{position:fixed;bottom:calc(110px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:600;z-index:9}
 .ghost{background:none;border:0;color:var(--mu);font:inherit;cursor:pointer;text-decoration:underline;display:block;margin:14px auto 0}
+.set{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.set:last-of-type{border-bottom:0}
+.set .lb{flex:1;font-size:.9rem;line-height:1.6}
+.set .st{display:flex;align-items:center;gap:8px;flex:none}
+.set .st button{width:36px;height:36px;border-radius:12px;border:0;background:var(--card2);color:var(--tx);cursor:pointer;display:grid;place-items:center;padding:0}
+.set .st b{min-width:2.2ch;text-align:center;font-size:1.05rem}
+.sv .meta{color:var(--mu);font-size:.85rem;margin:2px 0}
+.sv .ttl2{font-weight:800}
+.credit{text-align:center;color:var(--mu);font-size:.82rem;margin-top:30px}
+.credit b{color:var(--tx)}
 </style>
 </head>
 <body>
@@ -103,17 +114,21 @@ body.home .dock{display:block}
 <button class='ibtn' id='tbtn' onclick='toggleTheme()' aria-label='تغییر حالت روز و شب'></button>
 </header>
 <main id='app'></main>
-<div class='dock'><button class='fab' id='fab' onclick='start()'></button><div class='nav' id='nav'></div></div>
+<div class='dock'><button class='fab' id='fab' onclick='newGame()'></button><div class='nav' id='nav'></div></div>
 <script>
 const IC={
 sun:`<circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/>`,
 moon:`<path d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/>`,
 plus:`<path d='M12 5v14M5 12h14'/>`,
+minus:`<path d='M5 12h14'/>`,
 x:`<path d='M18 6 6 18M6 6l12 12'/>`,
 play:`<polygon points='6 3 20 12 6 21 6 3' fill='currentColor'/>`,
 home:`<path d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><path d='M9 22V12h6v10'/>`,
 chart:`<path d='M18 20V10M12 20V4M6 20v-6'/>`,
 book:`<path d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/>`,
+hist:`<path d='M3 12a9 9 0 1 0 3-6.7L3 8'/><path d='M3 3v5h5'/><path d='M12 7v5l4 2'/>`,
+save:`<path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/><path d='M17 21v-8H7v8M7 3v5h8'/>`,
+trash:`<path d='M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6'/>`,
 users:`<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/>`,
 arrow:`<path d='M7 7h10v10M7 17 17 7'/>`,
 arrowl:`<path d='M19 12H5M12 19l-7-7 7-7'/>`,
@@ -140,7 +155,7 @@ shuf:`<path d='M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22'/>
 const ic=(n,s=22)=>`<svg class='ic' width='${s}' height='${s}' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${IC[n]}</svg>`;
 const tile=(n,c)=>`<div class='tile ${c||''}'>${ic(n,40)}</div>`;
 /* هر دسته‌بندی چند «زیرگروه» دارد (g). کلمه‌ی مخفی از یکی از زیرگروه‌ها انتخاب می‌شود
-   و گزینه‌های گمراه‌کننده‌ی مرحله‌ی حدس هم از همان زیرگروه می‌آیند. هر زیرگروه حداقل ۷ کلمه دارد. */
+   و گزینه‌های گمراه‌کننده‌ی مرحله‌ی حدس هم از همان زیرگروه می‌آیند. هر زیرگروه حداقل ۱۰ کلمه دارد. */
 const CATS=[
 {id:'food',n:'غذا',i:'ut',g:[
 ['قورمه‌سبزی','قیمه','چلوکباب','آش رشته','فسنجان','زرشک‌پلو','عدس‌پلو','دیزی','کوکو سبزی','کشک بادمجان','میرزاقاسمی','باقلاپلو'],
@@ -174,7 +189,7 @@ const CATS=[
 {id:'char',n:'شخصیت‌ها',i:'star',g:[
 ['رستم','حافظ','سعدی','مولانا','کوروش','فردوسی','خیام','داریوش','سهراب','سیاوش'],
 ['بتمن','سوپرمن','اسپایدرمن','هالک','آیرون من','واندروومن','ثور','کاپیتان آمریکا','فلش','آکوامن','بلک پانتر'],
-['میکی‌ماوس','باب‌اسفنجی','تام','جری','شرک','سیمبا','الزا','پیکاچو','ناروتو','دورِمون','ماشا'],
+['میکی‌ماوس','باب‌اسفنجی','تام','جری','شرک','سیمبا','السا','پیکاچو','ناروتو','دورِمون','ماشا'],
 ['بابا برفی','عمو پورنگ','ماهی سیاه کوچولو','شنگول','منگول','حسنی','پهلوان کچل','علی‌بابا','حاجی‌فیروز','امیرارسلان'],
 ['شرلوک هولمز','هری پاتر','جیمز باند','دراکولا','جک اسپارو','دارت ویدر','گندالف','فرودو','آلیس','رابین هود'],
 ['آینشتاین','نیوتن','ناپلئون','گاندی','لئوناردو داوینچی','شکسپیر','موتزارت','پیکاسو','ادیسون','چارلی چاپلین']]},
@@ -189,39 +204,82 @@ const CATS=[
 ['هیوندا','کیا','مزدا ۳','تویوتا کمری','هوندا سیویک','نیسان','میتسوبیشی','سوزوکی','لکسوس','ام‌جی'],
 ['کامیون','موتورسیکلت','جیپ','لندکروزر','اتوبوس','وانت','دوچرخه','تراکتور','آمبولانس','تاکسی']]}
 ];
-const RULES=['هر بازیکن به‌نوبت نقش مخفی‌اش را می‌بیند: کلمه‌ی سری یا «بیرون از ماجرا».','به‌ترتیب، هر نفر از نفر بعدی یک سؤال درباره‌ی کلمه می‌پرسد، بدون اینکه خود کلمه را بگوید.','همه مخفیانه به مشکوک‌ترین نفر رأی می‌دهند.','اگر جاسوس بیشترین رأی را بیاورد، فرصت دارد کلمه را از بین ۶ گزینه‌ی نزدیک به هم حدس بزند.','امتیاز جاسوس: اگر لو نرود یا بعد از لو رفتن کلمه را درست حدس بزند ۲ امتیاز می‌گیرد، وگرنه ۰.','امتیاز بقیه: هر کسی که به جاسوس رأی داده ۱ امتیاز می‌گیرد (حتی اگر جاسوس کلمه را درست حدس بزند). اگر جاسوس لو برود و کلمه را اشتباه حدس بزند، هر کس به او رأی داده ۲ امتیاز می‌گیرد. کسی که به جاسوس رأی نداده امتیازی نمی‌گیرد.'];
+
+/* ---------- تنظیمات قابل‌تغییر قبل از شروع بازی ---------- */
+const CFGROWS=[
+['rounds','تعداد دورهای بازی',1,20,1],
+['opts','تعداد گزینه‌های حدس جاسوس',4,8,2],
+['impWin','امتیاز جاسوس وقتی برنده شود',0,5,1],
+['impLose','امتیاز جاسوس وقتی ببازد',0,5,1],
+['vEscape','امتیاز رأی درست، وقتی جاسوس لو نرفت',0,5,1],
+['vWin','امتیاز رأی درست، وقتی جاسوس لو رفت ولی کلمه را درست حدس زد',0,5,1],
+['vLose','امتیاز رأی درست، وقتی جاسوس لو رفت و حدسش غلط بود',0,5,1]
+];
+const CFGDEF={rounds:5,opts:6,impWin:2,impLose:0,vEscape:1,vWin:1,vLose:2};
+function loadCfg(){try{return Object.assign({},CFGDEF,JSON.parse(localStorage.getItem('bm_cfg')||'{}'))}catch(e){return Object.assign({},CFGDEF)}}
+function saveCfg(){try{localStorage.setItem('bm_cfg',JSON.stringify(S.cfg))}catch(e){}}
+function cfgStep(k,d){const r=CFGROWS.find(x=>x[0]===k);S.cfg[k]=Math.min(r[3],Math.max(r[2],S.cfg[k]+d*r[4]));saveCfg();go('home',true)}
+function cfgReset(){S.cfg=Object.assign({},CFGDEF);saveCfg();go('home',true)}
+
+const rulesList=()=>{const c=S.cfg;return [
+'بازی چند دور دارد (تعداد دورها را قبل از شروع تنظیم می‌کنید) و در پایان، کسی که بیشترین مجموع امتیاز را دارد برنده است.',
+'در هر دور، هر بازیکن به‌نوبت نقش مخفی‌اش را می‌بیند: کلمه‌ی سری یا «بیرون از ماجرا».',
+'به‌ترتیب، هر نفر از نفر بعدی یک سؤال درباره‌ی کلمه می‌پرسد، بدون اینکه خود کلمه را بگوید.',
+'همه مخفیانه به مشکوک‌ترین نفر رأی می‌دهند.',
+'اگر جاسوس بیشترین رأی را بیاورد، فرصت دارد کلمه را از بین '+fa(c.opts)+' گزینه‌ی نزدیک به هم حدس بزند.',
+'امتیاز جاسوس: '+fa(c.impWin)+' اگر لو نرود یا بعد از لو رفتن کلمه را درست حدس بزند؛ وگرنه '+fa(c.impLose)+'.',
+'امتیاز کسی که به جاسوس رأی داده: '+fa(c.vEscape)+' اگر جاسوس لو نرفت؛ '+fa(c.vWin)+' اگر لو رفت ولی کلمه را درست حدس زد؛ '+fa(c.vLose)+' اگر لو رفت و حدسش غلط بود. بقیه امتیازی نمی‌گیرند.'
+]};
+
 const $=s=>document.querySelector(s);
 const fa=n=>Number(n).toLocaleString('fa-IR');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').split(String.fromCharCode(34)).join('&quot;').replace(/'/g,'&#39;');
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function load(){try{return JSON.parse(localStorage.getItem('bm_players')||'[]')}catch(e){return[]}}
-function save(){try{localStorage.setItem('bm_players',JSON.stringify(S.players))}catch(e){}}
-const S={screen:'home',tab:'game',players:load().slice(0,8),cat:'random',scores:{},g:null,sel:null};
+function save(){try{localStorage.setItem('bm_players',JSON.stringify(S.roster))}catch(e){}}
+/* S.roster = فهرست بازیکنان صفحه‌ی اصلی؛ S.players و S.scores = بازیِ در حال اجرا */
+const S={screen:'home',tab:'game',roster:load().slice(0,8),players:[],cat:'random',scores:{},cfg:loadCfg(),cur:null,g:null,sel:null};
 const P=i=>esc(S.players[i]);
-const NAV=[['game','home','بازی'],['scores','chart','امتیازها'],['rules','book','قوانین']];
+const NAV=[['game','home','بازی'],['scores','chart','امتیازها'],['saves','hist','قبلی‌ها'],['rules','book','قوانین']];
+const CREDIT=`<div class='credit'>ساخته‌شده توسط <b><bdi dir='ltr'>Ali Edrisi</bdi></b></div>`;
+
+/* ---------- ذخیره‌ی بازی‌ها (حداکثر ۵ بازی) ---------- */
+function loadSaves(){try{const a=JSON.parse(localStorage.getItem('bm_saves')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function writeSaves(a){try{localStorage.setItem('bm_saves',JSON.stringify(a))}catch(e){}}
+function persist(){const c=S.cur;if(!c)return;
+ const rec={id:c.id,players:S.players,scores:S.scores,done:c.done,total:c.total,cfg:c.cfg,cat:c.cat,finished:c.done>=c.total,updated:Date.now()};
+ const a=loadSaves().filter(x=>x.id!==c.id);a.unshift(rec);a.sort((x,y)=>y.updated-x.updated);writeSaves(a.slice(0,5))}
+function resume(id){const r=loadSaves().find(x=>x.id===id);if(!r||r.finished)return;
+ S.players=[...r.players];S.scores=Object.assign({},r.scores);
+ S.cur={id:r.id,total:r.total,done:r.done,cfg:r.cfg,cat:r.cat};startRound()}
+function delSave(id){if(!confirm('این بازی برای همیشه پاک شود؟'))return;writeSaves(loadSaves().filter(x=>x.id!==id));go('home',true)}
+function saveExit(){persist();S.tab='saves';go('home');toast('بازی ذخیره شد')}
 
 function setThemeBtn(){$('#tbtn').innerHTML=ic(document.documentElement.dataset.theme==='dark'?'sun':'moon',22)}
 function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('bm_theme',t)}catch(e){}setThemeBtn()}
 
 function renderDock(){const home=S.screen==='home';document.body.classList.toggle('home',home);
  $('#nav').innerHTML=NAV.map(n=>`<button data-t='${n[0]}' class='${S.tab===n[0]?'on':''}' onclick='setTab(this.dataset.t)'>${ic(n[1],22)}<span>${n[2]}</span></button>`).join('');
- const f=$('#fab');f.style.display=(home&&S.tab==='game')?'inline-flex':'none';f.disabled=S.players.length<3;
- f.innerHTML=ic('play',20)+'<span>'+(S.players.length<3?'حداقل ۳ بازیکن':'شروع بازی')+'</span>'}
-function go(s){S.screen=s;S.sel=null;const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';a.innerHTML=V[s]();renderDock();window.scrollTo(0,0)}
+ const f=$('#fab');f.style.display=(home&&S.tab==='game')?'inline-flex':'none';f.disabled=S.roster.length<3;
+ f.innerHTML=ic('play',20)+'<span>'+(S.roster.length<3?'حداقل ۳ بازیکن':'ساخت بازی جدید')+'</span>'}
+function go(s,keep){S.screen=s;S.sel=null;const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';a.innerHTML=V[s]()+CREDIT;renderDock();if(!keep)window.scrollTo(0,0)}
 function setTab(t){S.tab=t;go('home')}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 
 function add(){const el=$('#nm');const v=el.value.trim();if(!v)return;
- if(S.players.length>=8)return toast('حداکثر ۸ بازیکن');
- if(S.players.includes(v))return toast('این نام تکراری است');
- S.players.push(v);save();go('home');$('#nm').focus()}
-function rm(i){S.players.splice(i,1);save();go('home')}
-function pickCat(id){S.cat=id;go('home')}
-function resetScores(){S.scores={};go('home')}
+ if(S.roster.length>=8)return toast('حداکثر ۸ بازیکن');
+ if(S.roster.includes(v))return toast('این نام تکراری است');
+ S.roster.push(v);save();go('home');$('#nm').focus()}
+function rm(i){S.roster.splice(i,1);save();go('home')}
+function pickCat(id){S.cat=id;go('home',true)}
 
-function start(){
- if(S.players.length<3)return;
- const c=S.cat==='random'?CATS[Math.random()*CATS.length|0]:CATS.find(x=>x.id===S.cat);
+function newGame(){
+ if(S.roster.length<3)return;
+ S.players=[...S.roster];S.scores={};
+ S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat};
+ persist();startRound()}
+function startRound(){
+ const c=S.cur.cat==='random'?CATS[Math.random()*CATS.length|0]:CATS.find(x=>x.id===S.cur.cat);
  const n=S.players.length;
  const grp=c.g[Math.random()*c.g.length|0];
  S.g={cat:c,grp:grp,word:grp[Math.random()*grp.length|0],imp:Math.random()*n|0,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
@@ -240,63 +298,83 @@ function castVote(){S.g.votes.push(S.sel);S.g.vi++;S.g.vi>=S.players.length?go('
 function tallyInfo(){const n=S.players.length,c=Array(n).fill(0);S.g.votes.forEach(v=>c[v]++);
  const m=Math.max(...c),tops=c.map((x,i)=>x===m?i:-1).filter(i=>i>=0);
  return{c,m,caught:tops.length===1&&tops[0]===S.g.imp}}
-/* ۶ گزینه: کلمه‌ی درست + ۵ کلمه‌ی نزدیک از همان زیرگروه */
+/* گزینه‌ها: کلمه‌ی درست + کلمه‌های نزدیک از همان زیرگروه (تعداد کل طبق تنظیمات) */
 function afterReveal(){const t=tallyInfo();
- if(t.caught){const g=S.g;
+ if(t.caught){const g=S.g,k=S.cur.cfg.opts-1;
   let pool=sh(g.grp.filter(x=>x!==g.word));
-  if(pool.length<5){const extra=sh(g.cat.g.flat().filter(x=>x!==g.word&&!pool.includes(x)));pool=pool.concat(extra)}
-  g.opts=sh([g.word,...pool.slice(0,5)]);go('guess')}
+  if(pool.length<k){const extra=sh(g.cat.g.flat().filter(x=>x!==g.word&&!pool.includes(x)));pool=pool.concat(extra)}
+  g.opts=sh([g.word,...pool.slice(0,k)]);go('guess')}
  else finish(true,false)}
 function guess(){finish(S.g.opts[S.sel]===S.g.word,true)}
-/* امتیازدهی:
-   جاسوس: برنده (لو نرفته یا درست حدس زده) ۲ امتیاز، وگرنه ۰.
-   فقط کسانی که به جاسوس رأی داده‌اند امتیاز می‌گیرند: ۱ امتیاز اگر جاسوس برنده شد، ۲ امتیاز اگر جاسوس باخت.
-   بقیه ۰ امتیاز. */
-function finish(impWins,guessed){const g=S.g;g.impWins=impWins;g.guessed=guessed;
+/* امتیازدهی طبق تنظیمات همین بازی:
+   جاسوس: برنده (لو نرفته یا درست حدس زده) impWin، وگرنه impLose.
+   فقط کسانی که به جاسوس رأی داده‌اند: vEscape (جاسوس لو نرفت) / vWin (لو رفت ولی درست حدس زد) / vLose (لو رفت و غلط حدس زد).
+   بقیه ۰. */
+function finish(impWins,guessed){const g=S.g,c=S.cur.cfg;g.impWins=impWins;g.guessed=guessed;
  g.pts=S.players.map((p,i)=>{
-  if(i===g.imp)return impWins?2:0;
-  if(g.votes[i]===g.imp)return impWins?1:2;
+  if(i===g.imp)return impWins?c.impWin:c.impLose;
+  if(g.votes[i]===g.imp)return !guessed?c.vEscape:(impWins?c.vWin:c.vLose);
   return 0});
  S.players.forEach((p,i)=>{S.scores[p]=(S.scores[p]||0)+g.pts[i]});
+ S.cur.done++;persist();
  go('result')}
 function share(){const g=S.g;
  const t=['بیرون از ماجرا','کلمه: '+g.word+' ('+g.cat.n+')','بیرون از ماجرا: '+S.players[g.imp],'نتیجه: '+(g.impWins?'جاسوس برنده شد!':'گروه جاسوس را پیدا کرد!')].join(String.fromCharCode(10));
  if(navigator.share)navigator.share({text:t}).catch(()=>{});
  else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('نتیجه کپی شد'),()=>toast('کپی نشد'));
  else toast('اشتراک‌گذاری پشتیبانی نمی‌شود')}
-function again(){start()}
+function nextRound(){startRound()}
 
 const prog=(a,b)=>`<div class='bar'><i style='width:${a/b*100}%'></i></div>`;
+const leaders=(players,scores)=>{const m=Math.max(...players.map(p=>scores[p]||0));return{m,names:players.filter(p=>(scores[p]||0)===m)}};
+const when=t=>{const d=new Date(t);return d.toLocaleDateString('fa-IR')+' – '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})};
 
 const HOME={
 game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:CATS.find(x=>x.id===S.cat);return `
 <h2 class='sec'>آماده‌ی بازی؟</h2>
 <div class='stats'>
-<div class='stat y'><div><span class='lbl'>بازیکنان</span><small>حداقل ۳ نفر</small></div><div class='r2'><span class='num'>${fa(S.players.length)}</span><span class='badge'>${ic('arrow',22)}</span></div></div>
+<div class='stat y'><div><span class='lbl'>بازیکنان</span><small>حداقل ۳ نفر</small></div><div class='r2'><span class='num'>${fa(S.roster.length)}</span><span class='badge'>${ic('arrow',22)}</span></div></div>
 <div class='stat'><div><span class='lbl'>دسته‌بندی</span><small>انتخاب‌شده</small></div><div class='r2'><span class='val'>${cur.n}</span><span class='catic'>${ic(cur.i,22)}</span></div></div>
 </div>
-<h2 class='sec'>بازیکنان<span class='count'>${fa(S.players.length)} از ۸</span></h2>
+<h2 class='sec'>بازیکنان<span class='count'>${fa(S.roster.length)} از ۸</span></h2>
 <section class='card'>
 <div class='row'><input id='nm' maxlength='14' placeholder='نام بازیکن…' autocomplete='off' onkeydown='if(event.key===String.fromCharCode(69)+String.fromCharCode(110)+String.fromCharCode(116)+String.fromCharCode(101)+String.fromCharCode(114))add()'><button class='btn sq' onclick='add()' aria-label='افزودن'>${ic('plus',24)}</button></div>
-<div class='chips'>${S.players.map((p,i)=>`<span class='chip'>${esc(p)}<button aria-label='حذف' onclick='rm(${i})'>${ic('x',14)}</button></span>`).join('')}</div>
+<div class='chips'>${S.roster.map((p,i)=>`<span class='chip'>${esc(p)}<button aria-label='حذف' onclick='rm(${i})'>${ic('x',14)}</button></span>`).join('')}</div>
 </section>
 <h2 class='sec'>دسته‌بندی</h2>
 <div class='cats'>
 <button class='cat ${S.cat==='random'?'on':''}' data-c='random' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic('shuf',24)}</span>تصادفی</button>
 ${CATS.map(c=>`<button class='cat ${S.cat===c.id?'on':''}' data-c='${c.id}' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic(c.i,24)}</span>${c.n}</button>`).join('')}
-</div>`},
-scores:()=>{const list=[...S.players].sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0));const has=list.length&&Object.keys(S.scores).length;return `
-<h2 class='sec'>جدول امتیازها<span class='count'>${fa(list.length)}</span></h2>`+(has?`<div class='card'>${list.map((p,i)=>`<div class='srow'><span class='rk ${i===0?'first':''}'>${fa(i+1)}</span><span class='nm2'>${esc(p)}</span><b>${fa(S.scores[p]||0)}</b></div>`).join('')}</div><button class='btn big alt' onclick='resetScores()'>${ic('redo',20)}پاک کردن امتیازها</button>`:`<div class='card stage'>${tile('trophy','mu')}<p>هنوز بازی‌ای انجام نشده. بعد از اولین دور، امتیازها اینجا نمایش داده می‌شوند.</p></div>`)},
+</div>
+<h2 class='sec'>تنظیمات بازی</h2>
+<section class='card'>
+${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(S.cfg[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
+<button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
+</section>
+<p>بازی بعد از هر دور خودکار ذخیره می‌شود. حداکثر ۵ بازی نگه داشته می‌شود و بازی‌های قبلی در بخش «قبلی‌ها» هستند.</p>`},
+scores:()=>{if(!S.cur)return `
+<h2 class='sec'>جدول امتیازها</h2><div class='card stage'>${tile('trophy','mu')}<p>هنوز بازی‌ای در جریان نیست. یک بازی جدید بسازید یا از بخش «قبلی‌ها» یک بازی را ادامه دهید.</p></div>`;
+ const list=[...S.players].sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0));return `
+<h2 class='sec'>جدول امتیازها<span class='count'>دور ${fa(S.cur.done)} از ${fa(S.cur.total)}</span></h2>
+<div class='card'>${list.map((p,i)=>`<div class='srow'><span class='rk ${i===0?'first':''}'>${fa(i+1)}</span><span class='nm2'>${esc(p)}</span><b>${fa(S.scores[p]||0)}</b></div>`).join('')}</div>`},
+saves:()=>{const a=loadSaves();return `
+<h2 class='sec'>بازی‌های قبلی<span class='count'>${fa(a.length)} از ۵</span></h2>`+(a.length?a.map(r=>{const L=leaders(r.players,r.scores);
+ return `<div class='card sv'><div class='ttl2'>${r.finished?'بازی تمام‌شده':'بازی نیمه‌کاره'} · دور ${fa(r.done)} از ${fa(r.total)}</div>
+<div class='meta'>${when(r.updated)}</div>
+<div class='meta'>${r.players.map(esc).join('، ')}</div>
+${(r.finished||r.done>0)?`<div class='meta'>${r.finished?'برنده':'پیشتاز'}: <b>${L.names.map(esc).join('، ')}</b> (${fa(L.m)} امتیاز)</div>`:''}
+<div class='row' style='margin-top:10px'>${r.finished?'':`<button class='btn sm' onclick='resume(${r.id})'>${ic('play',16)}ادامه‌ی بازی</button>`}<button class='btn sm alt' onclick='delSave(${r.id})'>${ic('trash',16)}حذف</button></div></div>`}).join(''):`<div class='card stage'>${tile('hist','mu')}<p>هنوز بازی ذخیره‌شده‌ای ندارید.</p></div>`)+`<p>وقتی ۵ بازی ذخیره شده باشد، با ساختن بازی جدید قدیمی‌ترین بازی پاک می‌شود.</p>`},
 rules:()=>`
 <h2 class='sec'>قوانین بازی</h2>
-<div class='card'><ul class='steps'>${RULES.map((r,i)=>`<li><b>${fa(i+1)}</b><span>${r}</span></li>`).join('')}</ul></div>
-<p>همه کلمه‌ی مخفی را می‌دانند، جز یک نفر!</p>`
+<div class='card'><ul class='steps'>${rulesList().map((r,i)=>`<li><b>${fa(i+1)}</b><span>${r}</span></li>`).join('')}</ul></div>
+<p>همه کلمه‌ی مخفی را می‌دانند، جز یک نفر! (امتیازها طبق «تنظیمات بازی» در صفحه‌ی اصلی هستند.)</p>`
 };
 
 const V={
 home:()=>HOME[S.tab](),
 
 pass:()=>{const g=S.g;return `${prog(g.ri,S.players.length)}
+<p style='text-align:center'><span class='pill'>دور ${fa(S.cur.done+1)} از ${fa(S.cur.total)}</span></p>
 <div class='card stage'>${tile('phone','mu')}<h1>گوشی را بده به <em>${P(g.ri)}</em></h1>
 <p>فقط ${P(g.ri)} حق دیدن صفحه‌ی بعد را دارد. بقیه چشم‌هایشان را ببندند!</p>
 <button class='btn big' onclick='goRole()'>آماده‌ام، نقشم را نشان بده</button></div>`},
@@ -346,15 +424,18 @@ guess:()=>{const g=S.g;return `<div class='card'>${tile('help','mu')}<h2 class='
 ${g.opts.map((o,i)=>`<button class='opt' data-i='${i}' onclick='sel(${i})'>${esc(o)}</button>`).join('')}
 <button class='btn big' id='ok' disabled onclick='guess()'>ثبت حدس</button></div>`},
 
-result:()=>{const g=S.g,w=g.impWins;return `<div class='card stage'>${w?tile('eyeoff','bad'):tile('users','ok')}
+result:()=>{const g=S.g,w=g.impWins,c=S.cur,fin=c.done>=c.total,L=leaders(S.players,S.scores);return `<p style='text-align:center'><span class='pill'>دور ${fa(c.done)} از ${fa(c.total)}</span></p>
+<div class='card stage'>${w?tile('eyeoff','bad'):tile('users','ok')}
 <div class='win' style='color:${w?'var(--bad)':'var(--ok)'}'>${w?'جاسوس برنده شد!':'گروه برنده شد!'}</div>
 <p>${g.guessed?(w?'جاسوس لو رفت ولی کلمه را درست حدس زد.':'جاسوس لو رفت و کلمه را اشتباه حدس زد.'):'جاسوس از لو رفتن جان سالم به در برد.'}</p>
 <p>کلمه: <b style='color:var(--acx)'>${esc(g.word)}</b> · ${g.cat.n}<br>بیرون از ماجرا: <b>${P(g.imp)}</b></p></div>
 <div class='card'><h2 class='sec'>جدول امتیازها</h2>
 ${S.players.map((p,i)=>i).sort((a,b)=>(S.scores[S.players[b]]||0)-(S.scores[S.players[a]]||0)).map((i,k)=>`<div class='srow'><span class='rk ${k===0?'first':''}'>${fa(k+1)}</span><span class='nm2'>${esc(S.players[i])}</span>${g.pts[i]?`<span class='gain'>+${fa(g.pts[i])}</span>`:''}<b>${fa(S.scores[S.players[i]]||0)}</b></div>`).join('')}</div>
-<button class='btn big' onclick='again()'>${ic('redo',20)}دور بعد</button>
-<button class='btn big alt' onclick='share()'>${ic('share',20)}اشتراک نتیجه</button>
-<button class='ghost' onclick='goHome()'>تغییر بازیکنان و دسته‌بندی</button>`}
+${fin?`<div class='card stage'>${tile('trophy')}<div class='win'>پایان بازی!</div><p>برنده: <b style='color:var(--acx)'>${L.names.map(esc).join('، ')}</b> با ${fa(L.m)} امتیاز</p></div>
+<button class='btn big' onclick='goHome()'>بازگشت و ساخت بازی جدید</button>`
+:`<button class='btn big' onclick='nextRound()'>${ic('redo',20)}دور بعد</button>
+<button class='btn big alt' onclick='saveExit()'>${ic('save',20)}ذخیره و خروج</button>`}
+<button class='btn big alt' onclick='share()'>${ic('share',20)}اشتراک نتیجه</button>`}
 };
 setThemeBtn();
 go('home');
