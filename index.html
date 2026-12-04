@@ -262,7 +262,7 @@ function renderDock(){const home=S.screen==='home';document.body.classList.toggl
  $('#nav').innerHTML=NAV.map(n=>`<button data-t='${n[0]}' class='${S.tab===n[0]?'on':''}' onclick='setTab(this.dataset.t)'>${ic(n[1],22)}<span>${n[2]}</span></button>`).join('');
  const f=$('#fab');f.style.display=(home&&S.tab==='game')?'inline-flex':'none';f.disabled=S.roster.length<3;
  f.innerHTML=ic('play',20)+'<span>'+(S.roster.length<3?'حداقل ۳ بازیکن':'ساخت بازی جدید')+'</span>'}
-function go(s,keep){S.screen=s;S.sel=null;const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';a.innerHTML=V[s]()+CREDIT;renderDock();if(!keep)window.scrollTo(0,0)}
+function go(s,keep){S.screen=s;S.sel=null;const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';a.innerHTML=V[s]()+((s==='home'&&S.tab==='game')?CREDIT:'');renderDock();if(!keep)window.scrollTo(0,0)}
 function setTab(t){S.tab=t;go('home')}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 
