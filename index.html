@@ -73,6 +73,9 @@ body.home .dock{display:block}
 .role.in{background:rgba(52,211,153,.08);border-color:var(--ok)}
 .role.out{background:rgba(251,113,133,.08);border-color:var(--bad)}
 .word{font-size:2.4rem;font-weight:800;color:var(--acx);margin:8px 0}
+.wimg{margin:10px 0 12px;min-height:0}
+.wimg img{display:block;margin:0 auto;max-width:100%;max-height:190px;border-radius:18px;background:#fff;object-fit:contain}
+.wimg small{color:var(--mu)}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border-radius:999px;padding:4px 14px;color:var(--mu);font-size:.9rem}
 .route{display:inline-flex;align-items:center;gap:10px;background:var(--ac);color:var(--on);border-radius:999px;padding:8px 20px;font-weight:800;margin:6px 0 10px}
 .bar{height:6px;background:var(--card2);border-radius:9px;overflow:hidden;margin:4px 0 12px}
@@ -121,6 +124,7 @@ sun:`<circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41
 moon:`<path d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/>`,
 plus:`<path d='M12 5v14M5 12h14'/>`,
 minus:`<path d='M5 12h14'/>`,
+check:`<path d='M20 6 9 17l-5-5'/>`,
 x:`<path d='M18 6 6 18M6 6l12 12'/>`,
 play:`<polygon points='6 3 20 12 6 21 6 3' fill='currentColor'/>`,
 home:`<path d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><path d='M9 22V12h6v10'/>`,
@@ -154,21 +158,24 @@ shuf:`<path d='M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22'/>
 };
 const ic=(n,s=22)=>`<svg class='ic' width='${s}' height='${s}' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${IC[n]}</svg>`;
 const tile=(n,c)=>`<div class='tile ${c||''}'>${ic(n,40)}</div>`;
+
 /* هر دسته‌بندی چند «زیرگروه» دارد (g). کلمه‌ی مخفی از یکی از زیرگروه‌ها انتخاب می‌شود
-   و گزینه‌های گمراه‌کننده‌ی مرحله‌ی حدس هم از همان زیرگروه می‌آیند. هر زیرگروه حداقل ۱۰ کلمه دارد. */
+   و گزینه‌های گمراه‌کننده‌ی مرحله‌ی حدس هم از همان زیرگروه می‌آیند.
+   فرمت کلمه: «کلمه» یا «کلمه|عنوان انگلیسی ویکی‌پدیا» برای نمایش عکس/لوگو
+   (اگر بعد از | خالی باشد، تصویر از جست‌وجوی ویکی‌پدیای فارسی گرفته می‌شود). */
 const CATS=[
 {id:'food',n:'غذا',i:'ut',g:[
-['قورمه‌سبزی','قیمه','چلوکباب','آش رشته','فسنجان','زرشک‌پلو','عدس‌پلو','دیزی','کوکو سبزی','کشک بادمجان','میرزاقاسمی','باقلاپلو'],
-['پیتزا','همبرگر','سوشی','پاستا','استیک','تاکو','لازانیا','هات‌داگ','ناگت مرغ','پد تای','رامن'],
-['بستنی','باقلوا','زولبیا','بامیه','کیک شکلاتی','چیزکیک','تیرامیسو','حلوا','سوهان','گز','شیر برنج','فرنی'],
-['چای','قهوه','دوغ','شربت آلبالو','نوشابه','لیموناد','اسموتی','شیر موز','شیر کاکائو','چای ماسالا']]},
+['قورمه‌سبزی|Ghormeh sabzi','قیمه|Gheymeh','چلوکباب|Chelow kabab','آش رشته|Ash reshteh','فسنجان|Fesenjān','زرشک‌پلو|Zereshk polo','عدس‌پلو|Adas polo','دیزی|Abgoosht','کوکو سبزی|Kuku sabzi','کشک بادمجان|Kashk bademjan','میرزاقاسمی|Mirza ghassemi','باقلاپلو|Baghali polo'],
+['پیتزا|Pizza','همبرگر|Hamburger','سوشی|Sushi','پاستا|Pasta','استیک|Steak','تاکو|Taco','لازانیا|Lasagne','هات‌داگ|Hot dog','ناگت مرغ|Chicken nugget','پد تای|Pad thai','رامن|Ramen'],
+['بستنی|Ice cream','باقلوا|Baklava','زولبیا|Zulbia','بامیه|Bamieh','کیک شکلاتی|Chocolate cake','چیزکیک|Cheesecake','تیرامیسو|Tiramisu','حلوا|Halva','سوهان|Sohan','گز|Gaz (confection)','شیر برنج|Rice pudding','فرنی|Firni'],
+['چای','قهوه','دوغ|Doogh','شربت آلبالو','نوشابه','لیموناد|Lemonade','اسموتی|Smoothie','شیر موز','شیر کاکائو','چای ماسالا|Masala chai']]},
 {id:'animal',n:'حیوانات',i:'paw',g:[
-['شیر','ببر','پلنگ','یوزپلنگ','گرگ','خرس قهوه‌ای','کفتار','روباه','شغال','خرس قطبی'],
-['فیل','زرافه','کرگدن','اسب آبی','گورخر','شتر','کانگورو','گوزن','گوریل','میمون','پاندا'],
-['عقاب','پنگوئن','طاووس','لک‌لک','جغد','کلاغ','پلیکان','فلامینگو','طوطی','شاهین','کبوتر'],
-['دلفین','کوسه','نهنگ','اختاپوس','لاک‌پشت دریایی','ستاره دریایی','خرچنگ','عروس دریایی','فک','قزل‌آلا'],
-['گربه','سگ','اسب','گاو','گوسفند','بز','خرگوش','الاغ','مرغ','خوک'],
-['مار','تمساح','مارمولک','آفتاب‌پرست','عقرب','زنبور','مورچه','پروانه','سوسک','عنکبوت']]},
+['شیر|Lion','ببر|Tiger','پلنگ|Leopard','یوزپلنگ|Cheetah','گرگ|Wolf','خرس قهوه‌ای|Brown bear','کفتار|Hyena','روباه|Red fox','شغال|Golden jackal','خرس قطبی|Polar bear'],
+['فیل|Elephant','زرافه|Giraffe','کرگدن|Rhinoceros','اسب آبی|Hippopotamus','گورخر|Zebra','شتر|Camel','کانگورو|Kangaroo','گوزن|Deer','گوریل|Gorilla','میمون|Monkey','پاندا|Giant panda'],
+['عقاب|Eagle','پنگوئن|Penguin','طاووس|Indian peafowl','لک‌لک|White stork','جغد|Owl','کلاغ|Crow','پلیکان|Pelican','فلامینگو|Flamingo','طوطی|Parrot','شاهین|Falcon','کبوتر|Rock dove'],
+['دلفین|Dolphin','کوسه|Shark','نهنگ|Whale','اختاپوس|Octopus','لاک‌پشت دریایی|Sea turtle','ستاره دریایی|Starfish','خرچنگ|Crab','عروس دریایی|Jellyfish','فک|Harbor seal','قزل‌آلا|Rainbow trout'],
+['گربه|Cat','سگ|Dog','اسب|Horse','گاو|Cattle','گوسفند|Sheep','بز|Goat','خرگوش|Rabbit','الاغ|Donkey','مرغ|Chicken','خوک|Pig'],
+['مار|Snake','تمساح|Crocodile','مارمولک|Lizard','آفتاب‌پرست|Chameleon','عقرب|Scorpion','زنبور|Bee','مورچه|Ant','پروانه|Butterfly','سوسک|Cockroach','عنکبوت|Spider']]},
 {id:'cloth',n:'لباس',i:'shirt',g:[
 ['کت','پیراهن','کاپشن','ژاکت','هودی','تی‌شرت','جلیقه','مانتو','بلوز','پالتو'],
 ['شلوار جین','شلوارک','دامن','ساپورت','شلوار کتان','گرمکن','کاپری','شلوار راحتی','شلوار پاچه‌گشاد','شلوار چرم'],
@@ -176,10 +183,10 @@ const CATS=[
 ['کراوات','کلاه','شال','عینک آفتابی','ساعت مچی','کمربند','دستکش','گردنبند','کیف','پاپیون','روسری','شالگردن'],
 ['چادر','لباس خواب','مایو','سارافون','لباس کردی','کیمونو','ساری هندی','لباس رزم','روپوش','لباس عروس','فرم مدرسه']]},
 {id:'foot',n:'فوتبال',i:'ball',g:[
-['پرسپولیس','استقلال','سپاهان','تراکتور','ذوب‌آهن','سایپا','گل‌گهر','فولاد','نفت آبادان','ملوان'],
-['بارسلونا','رئال مادرید','منچستریونایتد','لیورپول','بایرن مونیخ','یوونتوس','آث میلان','پاری‌سن‌ژرمن','آرسنال','چلسی','منچسترسیتی'],
-['مسی','رونالدو','نیمار','امباپه','هالند','مودریچ','بنزما','صلاح','دی‌بروینه','رونالدینیو','مارادونا','پله'],
-['علی دایی','مهدی طارمی','علی کریمی','کریم باقری','سردار آزمون','علیرضا بیرانوند','احمدرضا عابدزاده','علیرضا جهانبخش','مهدی مهدوی‌کیا','وحید هاشمیان'],
+['پرسپولیس|Persepolis F.C.','استقلال|Esteghlal F.C.','سپاهان|Sepahan S.C.','تراکتور|Tractor S.C.','ذوب‌آهن|Zob Ahan F.C.','سایپا|Saipa F.C.','گل‌گهر|Gol Gohar Sirjan F.C.','فولاد|Foolad F.C.','نفت آبادان|Naft Abadan F.C.','ملوان|Malavan F.C.'],
+['بارسلونا|FC Barcelona','رئال مادرید|Real Madrid CF','منچستریونایتد|Manchester United F.C.','لیورپول|Liverpool F.C.','بایرن مونیخ|FC Bayern Munich','یوونتوس|Juventus FC','آث میلان|AC Milan','پاری‌سن‌ژرمن|Paris Saint-Germain F.C.','آرسنال|Arsenal F.C.','چلسی|Chelsea F.C.','منچسترسیتی|Manchester City F.C.'],
+['مسی|Lionel Messi','رونالدو|Cristiano Ronaldo','نیمار|Neymar','امباپه|Kylian Mbappé','هالند|Erling Haaland','مودریچ|Luka Modrić','بنزما|Karim Benzema','صلاح|Mohamed Salah','دی‌بروینه|Kevin De Bruyne','رونالدینیو|Ronaldinho','مارادونا|Diego Maradona','پله|Pelé'],
+['علی دایی|Ali Daei','مهدی طارمی|Mehdi Taremi','علی کریمی|Ali Karimi','کریم باقری|Karim Bagheri','سردار آزمون|Sardar Azmoun','علیرضا بیرانوند|Alireza Beiranvand','احمدرضا عابدزاده|Ahmad Reza Abedzadeh','علیرضا جهانبخش|Alireza Jahanbakhsh','مهدی مهدوی‌کیا|Mehdi Mahdavikia','وحید هاشمیان|Vahid Hashemian'],
 ['جام جهانی','پنالتی','آفساید','کارت قرمز','ضربه کرنر','هتریک','لیگ قهرمانان اروپا','جام ملت‌های آسیا','ورزشگاه آزادی','ضربه آزاد']]},
 {id:'city',n:'شهرها و جاها',i:'pin',g:[
 ['تهران','اصفهان','شیراز','تبریز','مشهد','کیش','رشت','یزد','قشم','اهواز','کرمان','کرمانشاه'],
@@ -187,23 +194,53 @@ const CATS=[
 ['برج میلاد','تخت جمشید','نقش جهان','دریاچه ارومیه','دماوند','ارگ بم','سی‌وسه‌پل','کاخ گلستان','پل خواجو','مسجد نصیرالملک'],
 ['برج ایفل','برج پیزا','کولوسئوم','دیوار چین','تاج‌محل','مجسمه آزادی','ابوالهول','ماچوپیچو','بیگ‌بن','برج خلیفه','اپرای سیدنی']]},
 {id:'char',n:'شخصیت‌ها',i:'star',g:[
-['رستم','حافظ','سعدی','مولانا','کوروش','فردوسی','خیام','داریوش','سهراب','سیاوش'],
-['بتمن','سوپرمن','اسپایدرمن','هالک','آیرون من','واندروومن','ثور','کاپیتان آمریکا','فلش','آکوامن','بلک پانتر'],
-['میکی‌ماوس','باب‌اسفنجی','تام','جری','شرک','سیمبا','السا','پیکاچو','ناروتو','دورِمون','ماشا'],
-['بابا برفی','عمو پورنگ','ماهی سیاه کوچولو','شنگول','منگول','حسنی','پهلوان کچل','علی‌بابا','حاجی‌فیروز','امیرارسلان'],
-['شرلوک هولمز','هری پاتر','جیمز باند','دراکولا','جک اسپارو','دارت ویدر','گندالف','فرودو','آلیس','رابین هود'],
-['آینشتاین','نیوتن','ناپلئون','گاندی','لئوناردو داوینچی','شکسپیر','موتزارت','پیکاسو','ادیسون','چارلی چاپلین']]},
+['رستم|Rostam','حافظ|Hafez','سعدی|Saadi','مولانا|Rumi','کوروش|Cyrus the Great','فردوسی|Ferdowsi','خیام|Omar Khayyam','داریوش|Darius the Great','سهراب|Sohrab','سیاوش|Siyavash'],
+['بتمن|Batman','سوپرمن|Superman','اسپایدرمن|Spider-Man','هالک|Hulk','آیرون من|Iron Man','واندروومن|Wonder Woman','ثور|Thor (Marvel Comics)','کاپیتان آمریکا|Captain America','فلش|Flash (DC Comics character)','آکوامن|Aquaman','بلک پانتر|Black Panther (Marvel Comics character)'],
+['میکی‌ماوس|Mickey Mouse','باب‌اسفنجی|SpongeBob SquarePants (character)','تام|Tom and Jerry','جری|Tom and Jerry','شرک|Shrek (character)','سیمبا|Simba','السا|Elsa (Frozen)','پیکاچو|Pikachu','ناروتو|Naruto Uzumaki','دورِمون|Doraemon (character)','ماشا|Masha and the Bear'],
+['بابا برفی|','عمو پورنگ|','ماهی سیاه کوچولو|','شنگول|','منگول|','حسنی|','پهلوان کچل|','علی‌بابا|','حاجی‌فیروز|Haji Firuz','امیرارسلان|'],
+['شرلوک هولمز|Sherlock Holmes','هری پاتر|Harry Potter (character)','جیمز باند|James Bond','دراکولا|Count Dracula','جک اسپارو|Jack Sparrow','دارت ویدر|Darth Vader','گندالف|Gandalf','فرودو|Frodo Baggins','آلیس|Alice in Wonderland','رابین هود|Robin Hood'],
+['آینشتاین|Albert Einstein','نیوتن|Isaac Newton','ناپلئون|Napoleon','گاندی|Mahatma Gandhi','لئوناردو داوینچی|Leonardo da Vinci','شکسپیر|William Shakespeare','موتزارت|Wolfgang Amadeus Mozart','پیکاسو|Pablo Picasso','ادیسون|Thomas Edison','چارلی چاپلین|Charlie Chaplin']]},
 {id:'game',n:'بازی‌ها',i:'pad',g:[
-['شطرنج','منچ','مافیا','مونوپولی','تخته نرد','دوز','حکم','پاسور','مار و پله','آنو','اسکرابل'],
-['پابجی','فورتنایت','ماینکرفت','فیفا','کلش آف کلنز','کال آو دیوتی','جی‌تی‌ای','سوپر ماریو','کندی کراش','ساب‌وی سرفرز'],
-['لی‌لی','قایم‌باشک','گل یا پوچ','الک‌دولک','طناب‌بازی','هفت‌سنگ','وسطی','گرگم و گله می‌برم','تیله‌بازی','عمو زنجیرباف'],
+['شطرنج|Chess','منچ|Ludo','مافیا|Mafia (party game)','مونوپولی|Monopoly (game)','تخته نرد|Backgammon','دوز|Tic-tac-toe','حکم|Hokm','پاسور|Pasur','مار و پله|Snakes and ladders','آنو|Uno (card game)','اسکرابل|Scrabble'],
+['پابجی|PUBG: Battlegrounds','فورتنایت|Fortnite','ماینکرفت|Minecraft','فیفا|EA Sports FC','کلش آف کلنز|Clash of Clans','کال آو دیوتی|Call of Duty','جی‌تی‌ای|Grand Theft Auto','سوپر ماریو|Super Mario','کندی کراش|Candy Crush Saga','ساب‌وی سرفرز|Subway Surfers'],
+['لی‌لی|Hopscotch','قایم‌باشک|Hide-and-seek','گل یا پوچ|','الک‌دولک|','طناب‌بازی|Jump rope','هفت‌سنگ|','وسطی|Dodgeball','گرگم و گله می‌برم|','تیله‌بازی|Marbles','عمو زنجیرباف|'],
 ['بسکتبال','والیبال','تنیس','بدمینتون','شنا','کشتی','تکواندو','پینگ‌پنگ','اسکی','گلف']]},
 {id:'car',n:'خودروها',i:'car',g:[
-['پژو ۲۰۶','پراید','سمند','دنا','تیبا','ساینا','پیکان','رانا','کوییک','شاهین'],
-['بنز','بی‌ام‌و','پورشه','فراری','لامبورگینی','آئودی','ولوو','رولزرویس','فورد موستانگ','شورولت','تسلا','بوگاتی'],
-['هیوندا','کیا','مزدا ۳','تویوتا کمری','هوندا سیویک','نیسان','میتسوبیشی','سوزوکی','لکسوس','ام‌جی'],
-['کامیون','موتورسیکلت','جیپ','لندکروزر','اتوبوس','وانت','دوچرخه','تراکتور','آمبولانس','تاکسی']]}
+['پژو ۲۰۶|Peugeot 206','پراید|Kia Pride','سمند|Iran Khodro Samand','دنا|Iran Khodro Dena','تیبا|Saipa Tiba','ساینا|Saipa Saina','پیکان|Paykan','رانا|Iran Khodro Runna','کوییک|Saipa Quik','شاهین|Saipa Shahin'],
+['بنز|Mercedes-Benz','بی‌ام‌و|BMW','پورشه|Porsche','فراری|Ferrari','لامبورگینی|Lamborghini','آئودی|Audi','ولوو|Volvo Cars','رولزرویس|Rolls-Royce Motor Cars','فورد موستانگ|Ford Mustang','شورولت|Chevrolet','تسلا|Tesla, Inc.','بوگاتی|Bugatti'],
+['هیوندا|Hyundai Motor Company','کیا|Kia','مزدا ۳|Mazda3','تویوتا کمری|Toyota Camry','هوندا سیویک|Honda Civic','نیسان|Nissan','میتسوبیشی|Mitsubishi Motors','سوزوکی|Suzuki','لکسوس|Lexus','ام‌جی|MG Motor'],
+['کامیون','موتورسیکلت','جیپ','لندکروزر|Toyota Land Cruiser','اتوبوس','وانت','دوچرخه','تراکتور','آمبولانس','تاکسی']]}
 ];
+/* جدا کردن عنوان تصویر از کلمه: IMG['دسته/کلمه'] = عنوان ویکی‌پدیا */
+const IMG={};
+CATS.forEach(c=>{c.g=c.g.map(gr=>gr.map(x=>{const p=x.split('|');if(p.length>1)IMG[c.id+'/'+p[0]]=p[1];return p[0]}))});
+
+/* ---------- دریافت عکس/لوگو از ویکی‌پدیا (نیاز به اینترنت؛ اگر نشد بازی بدون عکس ادامه می‌دهد) ---------- */
+const IMGC={};
+function imgCache(){try{return JSON.parse(localStorage.getItem('bm_imgs')||'{}')}catch(e){return{}}}
+function imgStore(k,u){try{const m=imgCache();m[k]=u;const ks=Object.keys(m);if(ks.length>400)delete m[ks[0]];localStorage.setItem('bm_imgs',JSON.stringify(m))}catch(e){}}
+async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error('http');return r.json()}
+async function searchImg(lang,term){
+ try{const d=await jget('https://'+lang+'.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term)+'&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=400&format=json&origin=*');
+  const ps=d.query&&d.query.pages?Object.values(d.query.pages).sort((a,b)=>a.index-b.index):[];
+  for(const p of ps){if(p.thumbnail&&p.thumbnail.source)return p.thumbnail.source}}catch(e){}
+ return null}
+async function findImg(word,title){
+ if(title){
+  try{const d=await jget('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.split(' ').join('_')));if(d.thumbnail&&d.thumbnail.source)return d.thumbnail.source}catch(e){}
+  return await searchImg('en',title)}
+ return await searchImg('fa',word)}
+function getImg(catId,word){const k=catId+'/'+word;if(!(k in IMG))return Promise.resolve(null);
+ const c=imgCache();if(c[k])return Promise.resolve(c[k]);
+ if(!IMGC[k])IMGC[k]=findImg(word,IMG[k]).then(u=>{if(u)imgStore(k,u);else delete IMGC[k];return u});
+ return IMGC[k]}
+const imgBox=(catId,word)=>((catId+'/'+word) in IMG)?`<div class='wimg' id='wimg' data-c='${catId}' data-w='${esc(word)}'></div>`:'';
+function hydrateImg(){const el=document.getElementById('wimg');if(!el)return;
+ el.innerHTML="<small>در حال بارگذاری تصویر…</small>";
+ getImg(el.dataset.c,el.dataset.w).then(u=>{
+  if(!document.body.contains(el))return;
+  if(!u){el.innerHTML='';return}
+  const im=new Image();im.alt='';im.onload=()=>{if(document.body.contains(el)){el.innerHTML='';el.appendChild(im)}};im.onerror=()=>{el.innerHTML=''};im.src=u})}
 
 /* ---------- تنظیمات قابل‌تغییر قبل از شروع بازی ---------- */
 const CFGROWS=[
@@ -223,7 +260,8 @@ function cfgReset(){S.cfg=Object.assign({},CFGDEF);saveCfg();go('home',true)}
 
 const rulesList=()=>{const c=S.cfg;return [
 'بازی چند دور دارد (تعداد دورها را قبل از شروع تنظیم می‌کنید) و در پایان، کسی که بیشترین مجموع امتیاز را دارد برنده است.',
-'در هر دور، هر بازیکن به‌نوبت نقش مخفی‌اش را می‌بیند: کلمه‌ی سری یا «بیرون از ماجرا».',
+'موضوع هر دور تصادفی از میان موضوع‌های انتخابی شما می‌آید و دو دور پشت‌سرهم موضوع تکراری نمی‌شود.',
+'در هر دور، هر بازیکن به‌نوبت نقش مخفی‌اش را می‌بیند: کلمه‌ی سری یا «بیرون از ماجرا». برای بعضی کلمه‌ها یک عکس یا لوگو هم نشان داده می‌شود.',
 'به‌ترتیب، هر نفر از نفر بعدی یک سؤال درباره‌ی کلمه می‌پرسد، بدون اینکه خود کلمه را بگوید.',
 'همه مخفیانه به مشکوک‌ترین نفر رأی می‌دهند.',
 'اگر جاسوس بیشترین رأی را بیاورد، فرصت دارد کلمه را از بین '+fa(c.opts)+' گزینه‌ی نزدیک به هم حدس بزند.',
@@ -237,8 +275,11 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function load(){try{return JSON.parse(localStorage.getItem('bm_players')||'[]')}catch(e){return[]}}
 function save(){try{localStorage.setItem('bm_players',JSON.stringify(S.roster))}catch(e){}}
-/* S.roster = فهرست بازیکنان صفحه‌ی اصلی؛ S.players و S.scores = بازیِ در حال اجرا */
-const S={screen:'home',tab:'game',roster:load().slice(0,8),players:[],cat:'random',scores:{},cfg:loadCfg(),cur:null,g:null,sel:null};
+function loadPicks(){try{const a=JSON.parse(localStorage.getItem('bm_picks')||'[]');return Array.isArray(a)?a.filter(id=>CATS.some(c=>c.id===id)):[]}catch(e){return[]}}
+function savePicks(){try{localStorage.setItem('bm_picks',JSON.stringify(S.picks))}catch(e){}}
+/* S.roster = فهرست بازیکنان صفحه‌ی اصلی؛ S.players و S.scores = بازیِ در حال اجرا
+   S.cat = 'random' (همه) | 'custom' (انتخاب دلخواه از S.picks) | شناسه‌ی یک دسته */
+const S={screen:'home',tab:'game',roster:load().slice(0,8),players:[],cat:'random',picks:loadPicks(),scores:{},cfg:loadCfg(),cur:null,g:null,sel:null};
 const P=i=>esc(S.players[i]);
 const NAV=[['game','home','بازی'],['scores','chart','امتیازها'],['saves','hist','قبلی‌ها'],['rules','book','قوانین']];
 const CREDIT=`<div class='credit'>ساخته‌شده توسط <b><bdi dir='ltr'>Ali Edrisi</bdi></b></div>`;
@@ -247,22 +288,23 @@ const CREDIT=`<div class='credit'>ساخته‌شده توسط <b><bdi dir='ltr'
 function loadSaves(){try{const a=JSON.parse(localStorage.getItem('bm_saves')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function writeSaves(a){try{localStorage.setItem('bm_saves',JSON.stringify(a))}catch(e){}}
 function persist(){const c=S.cur;if(!c)return;
- const rec={id:c.id,players:S.players,scores:S.scores,done:c.done,total:c.total,cfg:c.cfg,cat:c.cat,finished:c.done>=c.total,updated:Date.now()};
+ const rec={id:c.id,players:S.players,scores:S.scores,done:c.done,total:c.total,cfg:c.cfg,cat:c.cat,last:c.last||null,finished:c.done>=c.total,updated:Date.now()};
  const a=loadSaves().filter(x=>x.id!==c.id);a.unshift(rec);a.sort((x,y)=>y.updated-x.updated);writeSaves(a.slice(0,5))}
 function resume(id){const r=loadSaves().find(x=>x.id===id);if(!r||r.finished)return;
  S.players=[...r.players];S.scores=Object.assign({},r.scores);
- S.cur={id:r.id,total:r.total,done:r.done,cfg:r.cfg,cat:r.cat};startRound()}
+ S.cur={id:r.id,total:r.total,done:r.done,cfg:r.cfg,cat:r.cat,last:r.last||null};startRound()}
 function delSave(id){if(!confirm('این بازی برای همیشه پاک شود؟'))return;writeSaves(loadSaves().filter(x=>x.id!==id));go('home',true)}
 function saveExit(){persist();S.tab='saves';go('home');toast('بازی ذخیره شد')}
 
 function setThemeBtn(){$('#tbtn').innerHTML=ic(document.documentElement.dataset.theme==='dark'?'sun':'moon',22)}
 function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('bm_theme',t)}catch(e){}setThemeBtn()}
 
+const noTopic=()=>S.cat==='custom'&&S.picks.length===0;
 function renderDock(){const home=S.screen==='home';document.body.classList.toggle('home',home);
  $('#nav').innerHTML=NAV.map(n=>`<button data-t='${n[0]}' class='${S.tab===n[0]?'on':''}' onclick='setTab(this.dataset.t)'>${ic(n[1],22)}<span>${n[2]}</span></button>`).join('');
- const f=$('#fab');f.style.display=(home&&S.tab==='game')?'inline-flex':'none';f.disabled=S.roster.length<3;
- f.innerHTML=ic('play',20)+'<span>'+(S.roster.length<3?'حداقل ۳ بازیکن':'ساخت بازی جدید')+'</span>'}
-function go(s,keep){S.screen=s;S.sel=null;const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';a.innerHTML=V[s]()+((s==='home'&&S.tab==='game')?CREDIT:'');renderDock();if(!keep)window.scrollTo(0,0)}
+ const f=$('#fab');f.style.display=(home&&S.tab==='game')?'inline-flex':'none';f.disabled=S.roster.length<3||noTopic();
+ f.innerHTML=ic('play',20)+'<span>'+(S.roster.length<3?'حداقل ۳ بازیکن':noTopic()?'یک موضوع انتخاب کنید':'ساخت بازی جدید')+'</span>'}
+function go(s,keep){S.screen=s;S.sel=null;const a=$('#app');a.style.animation='none';void a.offsetWidth;a.style.animation='';a.innerHTML=V[s]()+((s==='home'&&S.tab==='game')?CREDIT:'');renderDock();hydrateImg();if(!keep)window.scrollTo(0,0)}
 function setTab(t){S.tab=t;go('home')}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 
@@ -271,18 +313,29 @@ function add(){const el=$('#nm');const v=el.value.trim();if(!v)return;
  if(S.roster.includes(v))return toast('این نام تکراری است');
  S.roster.push(v);save();go('home');$('#nm').focus()}
 function rm(i){S.roster.splice(i,1);save();go('home')}
-function pickCat(id){S.cat=id;go('home',true)}
+/* random / custom: حالت انتخاب؛ در حالت custom کلیک روی یک موضوع آن را اضافه یا کم می‌کند */
+function pickCat(id){
+ if(id==='random'||id==='custom')S.cat=id;
+ else if(S.cat==='custom'){const i=S.picks.indexOf(id);if(i>=0)S.picks.splice(i,1);else S.picks.push(id);savePicks()}
+ else S.cat=id;
+ go('home',true)}
 
+const poolOf=cat=>{const all=CATS.map(c=>c.id);const p=Array.isArray(cat)?cat:(cat==='random'||cat==='custom'?all:[cat]);const ok=p.filter(id=>all.includes(id));return ok.length?ok:all};
 function newGame(){
- if(S.roster.length<3)return;
+ if(S.roster.length<3||noTopic())return;
  S.players=[...S.roster];S.scores={};
- S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat};
+ S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null};
  persist();startRound()}
+/* موضوع هر دور از میان موضوع‌های مجاز؛ در صورت امکان هیچ‌وقت دو بار پشت‌سرهم تکراری نیست */
 function startRound(){
- const c=S.cur.cat==='random'?CATS[Math.random()*CATS.length|0]:CATS.find(x=>x.id===S.cur.cat);
+ const pool=poolOf(S.cur.cat);
+ let cand=pool.filter(id=>id!==S.cur.last);if(!cand.length)cand=pool;
+ const id=cand[Math.random()*cand.length|0];S.cur.last=id;
+ const c=CATS.find(x=>x.id===id);
  const n=S.players.length;
  const grp=c.g[Math.random()*c.g.length|0];
  S.g={cat:c,grp:grp,word:grp[Math.random()*grp.length|0],imp:Math.random()*n|0,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
+ getImg(c.id,S.g.word);
  go('pass')}
 const pairs=()=>{const o=S.g.order,n=o.length;return o.map((a,k)=>[a,o[(k+1)%n]])};
 function sel(i){S.sel=i;document.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));$('#ok').disabled=false}
@@ -330,7 +383,7 @@ const leaders=(players,scores)=>{const m=Math.max(...players.map(p=>scores[p]||0
 const when=t=>{const d=new Date(t);return d.toLocaleDateString('fa-IR')+' – '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})};
 
 const HOME={
-game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:CATS.find(x=>x.id===S.cat);return `
+game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:S.cat==='custom'?{n:'انتخابی ('+fa(S.picks.length)+')',i:'check'}:CATS.find(x=>x.id===S.cat);return `
 <h2 class='sec'>آماده‌ی بازی؟</h2>
 <div class='stats'>
 <div class='stat y'><div><span class='lbl'>بازیکنان</span><small>حداقل ۳ نفر</small></div><div class='r2'><span class='num'>${fa(S.roster.length)}</span><span class='badge'>${ic('arrow',22)}</span></div></div>
@@ -343,15 +396,17 @@ game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:CATS.find(x=>x.
 </section>
 <h2 class='sec'>دسته‌بندی</h2>
 <div class='cats'>
-<button class='cat ${S.cat==='random'?'on':''}' data-c='random' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic('shuf',24)}</span>تصادفی</button>
-${CATS.map(c=>`<button class='cat ${S.cat===c.id?'on':''}' data-c='${c.id}' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic(c.i,24)}</span>${c.n}</button>`).join('')}
+<button class='cat ${S.cat==='random'?'on':''}' data-c='random' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic('shuf',24)}</span>تصادفی (همه)</button>
+<button class='cat ${S.cat==='custom'?'on':''}' data-c='custom' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic('check',24)}</span>انتخاب دلخواه</button>
+${CATS.map(c=>{const on=S.cat==='custom'?S.picks.includes(c.id):S.cat===c.id;return `<button class='cat ${on?'on':''}' data-c='${c.id}' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic(c.i,24)}</span>${c.n}</button>`}).join('')}
 </div>
+${S.cat==='custom'?`<p>موضوع‌هایی را که می‌خواهید روشن کنید. هر دور یکی از آن‌ها تصادفی می‌آید و دو دور پشت‌سرهم یک موضوع نمی‌آید.${S.picks.length===0?' <b style='color:var(--bad)'>هنوز موضوعی انتخاب نکرده‌اید.</b>':''}</p>`:''}
 <h2 class='sec'>تنظیمات بازی</h2>
 <section class='card'>
 ${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(S.cfg[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
 <button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
 </section>
-<p>بازی بعد از هر دور خودکار ذخیره می‌شود. حداکثر ۵ بازی نگه داشته می‌شود و بازی‌های قبلی در بخش «قبلی‌ها» هستند.</p>`},
+<p>بازی بعد از هر دور خودکار ذخیره می‌شود. حداکثر ۵ بازی نگه داشته می‌شود و بازی‌های قبلی در بخش «قبلی‌ها» هستند. عکس و لوگوی بعضی کلمه‌ها از اینترنت گرفته می‌شود.</p>`},
 scores:()=>{if(!S.cur)return `
 <h2 class='sec'>جدول امتیازها</h2><div class='card stage'>${tile('trophy','mu')}<p>هنوز بازی‌ای در جریان نیست. یک بازی جدید بسازید یا از بخش «قبلی‌ها» یک بازی را ادامه دهید.</p></div>`;
  const list=[...S.players].sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0));return `
@@ -385,7 +440,7 @@ ${out?`<div class='role out'>${tile('eyeoff','bad')}<h1>تو بیرون از م�
 <p>کلمه را نمی‌دانی. فقط دسته‌بندی را می‌دانی:</p><span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span>
 <p style='margin-top:14px'>وانمود کن می‌دانی و قبل از لو رفتن حدس بزن!</p></div>`
 :`<div class='role in'>${tile('shield','ok')}<h1>تو داخل ماجرایی</h1>
-<p>کلمه‌ی مخفی:</p><div class='word'>${esc(g.word)}</div><span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span>
+<p>کلمه‌ی مخفی:</p><div class='word'>${esc(g.word)}</div>${imgBox(g.cat.id,g.word)}<span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span>
 <p style='margin-top:14px'>آن‌قدر برو نزن که جاسوس بفهمد!</p></div>`}
 <button class='btn big' onclick='nextRole()'>فهمیدم، مخفی کن</button>`},
 
@@ -428,7 +483,7 @@ result:()=>{const g=S.g,w=g.impWins,c=S.cur,fin=c.done>=c.total,L=leaders(S.play
 <div class='card stage'>${w?tile('eyeoff','bad'):tile('users','ok')}
 <div class='win' style='color:${w?'var(--bad)':'var(--ok)'}'>${w?'جاسوس برنده شد!':'گروه برنده شد!'}</div>
 <p>${g.guessed?(w?'جاسوس لو رفت ولی کلمه را درست حدس زد.':'جاسوس لو رفت و کلمه را اشتباه حدس زد.'):'جاسوس از لو رفتن جان سالم به در برد.'}</p>
-<p>کلمه: <b style='color:var(--acx)'>${esc(g.word)}</b> · ${g.cat.n}<br>بیرون از ماجرا: <b>${P(g.imp)}</b></p></div>
+<p>کلمه: <b style='color:var(--acx)'>${esc(g.word)}</b> · ${g.cat.n}<br>بیرون از ماجرا: <b>${P(g.imp)}</b></p>${imgBox(g.cat.id,g.word)}</div>
 <div class='card'><h2 class='sec'>جدول امتیازها</h2>
 ${S.players.map((p,i)=>i).sort((a,b)=>(S.scores[S.players[b]]||0)-(S.scores[S.players[a]]||0)).map((i,k)=>`<div class='srow'><span class='rk ${k===0?'first':''}'>${fa(k+1)}</span><span class='nm2'>${esc(S.players[i])}</span>${g.pts[i]?`<span class='gain'>+${fa(g.pts[i])}</span>`:''}<b>${fa(S.scores[S.players[i]]||0)}</b></div>`).join('')}</div>
 ${fin?`<div class='card stage'>${tile('trophy')}<div class='win'>پایان بازی!</div><p>برنده: <b style='color:var(--acx)'>${L.names.map(esc).join('، ')}</b> با ${fa(L.m)} امتیاز</p></div>
