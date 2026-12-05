@@ -400,7 +400,7 @@ game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:S.cat==='custom
 <button class='cat ${S.cat==='custom'?'on':''}' data-c='custom' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic('check',24)}</span>انتخاب دلخواه</button>
 ${CATS.map(c=>{const on=S.cat==='custom'?S.picks.includes(c.id):S.cat===c.id;return `<button class='cat ${on?'on':''}' data-c='${c.id}' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic(c.i,24)}</span>${c.n}</button>`}).join('')}
 </div>
-${S.cat==='custom'?`<p>موضوع‌هایی را که می‌خواهید روشن کنید. هر دور یکی از آن‌ها تصادفی می‌آید و دو دور پشت‌سرهم یک موضوع نمی‌آید.${S.picks.length===0?' <b style='color:var(--bad)'>هنوز موضوعی انتخاب نکرده‌اید.</b>':''}</p>`:''}
+${S.cat==='custom'?`<p>موضوع‌هایی را که می‌خواهید روشن کنید. هر دور یکی از آن‌ها تصادفی می‌آید و دو دور پشت‌سرهم یک موضوع نمی‌آید.${S.picks.length===0?` <b style='color:var(--bad)'>هنوز موضوعی انتخاب نکرده‌اید.</b>`:''}</p>`:''}
 <h2 class='sec'>تنظیمات بازی</h2>
 <section class='card'>
 ${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(S.cfg[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
