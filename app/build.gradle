@@ -30,6 +30,13 @@ android {
             assets.srcDir(layout.buildDirectory.dir('generated/webassets'))
         }
     }
+
+    // نام فایل خروجی APK
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = 'biron-az-majara.apk'
+        }
+    }
 }
 
 // نسخه‌ی index.html ریشه‌ی پروژه را به assets اپ می‌آورد، بنابراین بازی فقط یک بار در ریپو نوشته می‌شود
