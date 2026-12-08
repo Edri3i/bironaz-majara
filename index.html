@@ -539,9 +539,9 @@ jointGuess:()=>{const g=S.g,tt=S.cur.cfg.timer||45,step=g.jointStep||0,done=(g.j
 <p style='text-align:center'>گوشی را به این بازیکن بدهید. پاسخ نفر قبلی نمایش داده نمی‌شود.</p>
 <div class='tmr'><b id='tmv'>${fa(tt)}</b> <span>ثانیه</span><div class='bar'><i id='tmb' style='width:100%'></i></div></div>
 ${g.opts.map((o,i)=>`<button class='opt' data-i='${i}' onclick='sel(${i})'>${esc(o)}</button>`).join('')}
-${done<g.imps.length?`<button class='btn big' id='ok' disabled onclick='registerJointGuess()'>ثبت انتخاب ${fa(step+1)}</button>`:''}
+${done<g.caughtImps.length?`<button class='btn big' id='ok' disabled onclick='registerJointGuess()'>ثبت انتخاب ${fa(step+1)}</button>`:''}
 ${done>0?`<button class='ghost' onclick='jointBack()'>بازگشت از ثبت و تغییر پاسخ قبلی</button>`:''}
-${done===g.imps.length?`<button class='btn big' onclick='finishJointGuess()'>ثبت نهایی و بررسی پاسخ‌ها</button>`:''}</div>`},
+${done===g.caughtImps.length?`<button class='btn big' onclick='finishJointGuess()'>ثبت نهایی و بررسی پاسخ‌ها</button>`:''}</div>`},
 guess:()=>{const g=S.g,tt=S.cur.cfg.timer||45;return `<div class='card'>${tile('help','mu')}<h2 class='sec' style='justify-content:center;text-align:center'>${P(g.imp)}، کلمه‌ی مخفی چه بود؟</h2>
 <p style='text-align:center'><span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span></p>
 <div class='tmr'><b id='tmv'>${fa(tt)}</b> <span>ثانیه</span><div class='bar'><i id='tmb' style='width:100%'></i></div></div>
