@@ -34,6 +34,9 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         web = new WebView(this);
+        // Hide the WebView scroll indicators so they never appear over the launch splash.
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xFF0B1120);
         setContentView(web);
 
