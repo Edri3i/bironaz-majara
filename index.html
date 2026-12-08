@@ -404,7 +404,7 @@ function makeGuessOptions(){const g=S.g,k=S.cur.cfg.opts-1;let pool=sh(g.grp.fil
 function afterReveal(){const t=tallyInfo(),g=S.g;
  if(S.cur.cfg.outsiderMode==='random2'){
   g.caughtImps=t.caughtImps;g.impOutcomes=(g.imps||[g.imp]).map(i=>({id:i,caught:t.caughtImps.includes(i),guessed:false,wins:!t.caughtImps.includes(i)}));
-  if(g.caughtImps.length===g.imps.length){makeGuessOptions();g.jointAnswers=[];g.jointStep=0;g.timeout=false;go('jointGuess')}
+  if(g.caughtImps.length>0){makeGuessOptions();g.jointAnswers=[];g.jointStep=0;g.timeout=false;go('jointGuess')}
   else finishMulti();
   return;
  }
@@ -412,7 +412,7 @@ function afterReveal(){const t=tallyInfo(),g=S.g;
 function guess(){finish(S.g.opts[S.sel]===S.g.word,true)}
 function registerJointGuess(){if(S.sel===null)return;const g=S.g;g.jointAnswers=g.jointAnswers||[];g.jointAnswers[g.jointStep]=S.sel;g.jointStep++;S.sel=null;go('jointGuess')}
 function jointBack(){const g=S.g;if(g.jointStep>0){g.jointStep--;g.jointAnswers.splice(g.jointStep);S.sel=null;go('jointGuess')}}
-function finishJointGuess(){const g=S.g,answers=g.jointAnswers||[];g.impOutcomes=g.imps.map((id,k)=>{const guessed=answers[k]!==undefined&&g.opts[answers[k]]===g.word;return{id,caught:true,guessed,wins:guessed}});finishMulti()}
+function finishJointGuess(){const g=S.g,answers=g.jointAnswers||[];g.impOutcomes=g.imps.map(id=>{const k=g.caughtImps.indexOf(id),caught=k>=0,guessed=caught&&answers[k]!==undefined&&g.opts[answers[k]]===g.word;return{id,caught,guessed,wins:caught?guessed:true}});finishMulti()}
 function finishMulti(){const g=S.g;g.impOutcomes=g.impOutcomes||g.imps.map(id=>({id,caught:false,guessed:false,wins:true}));g.impWins=g.impOutcomes.some(x=>x.wins);g.guessed=g.impOutcomes.some(x=>x.guessed);g.pts=S.players.map((p,i)=>{
   const own=g.impOutcomes.find(x=>x.id===i);if(own)return own.wins?S.cur.cfg.impWin:S.cur.cfg.impLose;
   const votes=g.votes[i]||[],correct=votes.filter(v=>(g.imps||[g.imp]).includes(v));let pts=0;
@@ -535,7 +535,7 @@ reveal:()=>{const g=S.g,t=tallyInfo(),multi=S.cur.cfg.outsiderMode==='random2';r
 <p>${multi?`${t.caughtImps.length} نفر از ${(g.imps||[g.imp]).length} نفر درست شناسایی شدند.`:t.caught?'گروه او را درست پیدا کرد! ولی هنوز یک فرصت دارد…':'بیشترین رأی به او نرسید و از دست گروه در رفت!'}</p>
 <button class='btn big' onclick='afterReveal()'>ادامه</button></div>`},
 
-jointGuess:()=>{const g=S.g,tt=S.cur.cfg.timer||45,step=g.jointStep||0,done=(g.jointAnswers||[]).length;return `<div class='card'>${tile('help','mu')}<h2 class='sec' style='justify-content:center;text-align:center'>حدس مشترک: ${P(g.imps[step])}</h2>
+jointGuess:()=>{const g=S.g,tt=S.cur.cfg.timer||45,step=g.jointStep||0,done=(g.jointAnswers||[]).length;return `<div class='card'>${tile('help','mu')}<h2 class='sec' style='justify-content:center;text-align:center'>حدس مشترک: ${P(g.caughtImps[step])}</h2>
 <p style='text-align:center'>گوشی را به این بازیکن بدهید. پاسخ نفر قبلی نمایش داده نمی‌شود.</p>
 <div class='tmr'><b id='tmv'>${fa(tt)}</b> <span>ثانیه</span><div class='bar'><i id='tmb' style='width:100%'></i></div></div>
 ${g.opts.map((o,i)=>`<button class='opt' data-i='${i}' onclick='sel(${i})'>${esc(o)}</button>`).join('')}
