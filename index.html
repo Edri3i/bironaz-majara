@@ -7,6 +7,7 @@
 <script>try{var t=localStorage.getItem('bm_theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap'>
 <style>
+.host-tools{margin:0 0 12px}.host-tools .btn{margin:0;width:100%;font-size:.9rem;padding:10px 14px}
 :root{color-scheme:dark;--bg:#121212;--card:#1e1e20;--card2:#2a2a2d;--bd:#323236;--tx:#f5f5f4;--mu:#a0a0a8;--ac:#ffd60a;--acx:#ffd60a;--on:#16130a;--ok:#34d399;--bad:#fb7185;--glow:rgba(255,214,10,.16);--nav:#1a1a1c}
 :root[data-theme='light']{color-scheme:light;--bg:#f4f4ef;--card:#ffffff;--card2:#efeee8;--bd:#e3e2da;--tx:#17171a;--mu:#6a6a72;--acx:#8a6a00;--ok:#059669;--bad:#e11d48;--glow:rgba(255,214,10,.4);--nav:#ffffff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -332,11 +333,11 @@ const CREDIT=`<div class='credit'>ساخته‌شده توسط <b><bdi dir='ltr'
 function loadSaves(){try{const a=JSON.parse(localStorage.getItem('bm_saves')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function writeSaves(a){try{localStorage.setItem('bm_saves',JSON.stringify(a));return true}catch(e){return false}}
 function persist(){const c=S.cur;if(!c)return;
- const rec={id:c.id,players:S.players,scores:S.scores,done:c.done,total:c.total,cfg:c.cfg,cat:c.cat,last:c.last||null,finished:c.done>=c.total,updated:Date.now()};
+ const rec={id:c.id,players:S.players,scores:S.scores,done:c.done,total:c.total,cfg:c.cfg,cat:c.cat,last:c.last||null,hostPin:c.hostPin||null,finished:c.done>=c.total,updated:Date.now()};
  const a=loadSaves().filter(x=>x.id!==c.id);a.unshift(rec);a.sort((x,y)=>y.updated-x.updated);writeSaves(a.slice(0,5))}
 function resume(id){const r=loadSaves().find(x=>x.id===id);if(!r||r.finished)return;
  S.players=[...r.players];S.scores=Object.assign({},r.scores);
- S.cur={id:r.id,total:r.total,done:r.done,cfg:Object.assign({},CFGDEF,r.cfg),cat:r.cat,last:r.last||null};startRound()}
+ S.cur={id:r.id,total:r.total,done:r.done,cfg:Object.assign({},CFGDEF,r.cfg),cat:r.cat,last:r.last||null,hostPin:r.hostPin||null};if(!S.cur.hostPin){const pin=prompt('برای این بازی ذخیره‌شده یک رمز دو رقمی برای گرداننده تعیین کن:');if(!/^\\d{2}$/.test(pin||''))return toast('رمز باید دقیقاً دو رقم باشد');S.cur.hostPin=pin}startRound()}
 function delSave(id){const a=loadSaves(),next=a.filter(x=>String(x.id)!==String(id));if(next.length===a.length)return toast('این بازی در فهرست پیدا نشد');if(!writeSaves(next))return toast('حذف بازی انجام نشد؛ حافظه‌ی گوشی در دسترس نیست');go('home',true);toast('بازی با موفقیت حذف شد')}
 function saveExit(){persist();S.tab='saves';go('home');toast('بازی ذخیره شد')}
 
@@ -361,7 +362,7 @@ function timeUp(){if(S.screen==='sharedGuess'){S.g.timeout=true;finishSharedGues
 function go(s,keep){clearTimer();const view=s+':'+S.tab;const same=S.view===view;S.view=view;S.screen=s;S.sel=null;
  const a=$('#app');const nm=$('#nm');const nv=nm?nm.value:'';
  a.style.animation='none';if(!same){void a.offsetWidth;a.style.animation=''}
- a.innerHTML=V[s]()+((s==='home'&&S.tab==='game')?CREDIT:'');
+ a.innerHTML=((S.cur&&s!=='home'&&s!=='result')?hostControls():'')+V[s]()+((s==='home'&&S.tab==='game')?CREDIT:'');
  const n2=$('#nm');if(n2&&nv)n2.value=nv;
  renderDock();hydrateImg();if(s==='guess'||s==='jointGuess'||s==='sharedGuess')startTimer();if(!keep)window.scrollTo(0,0)}
 function setTab(t){S.tab=t;go('home')}
@@ -382,9 +383,11 @@ function pickCat(id){
 const poolOf=cat=>{const all=CATS.map(c=>c.id);const p=Array.isArray(cat)?cat:(cat==='random'||cat==='custom'?all:[cat]);const ok=p.filter(id=>all.includes(id));return ok.length?ok:all};
 function newGame(){
  if(S.roster.length<3||noTopic())return;
+ const hostPin=prompt('گرداننده، یک رمز دو رقمی برای لغو دور و حذف بازیکن تعیین کن:');
+ if(!/^\\d{2}$/.test(hostPin||''))return toast('شروع بازی لغو شد؛ رمز باید دقیقاً دو رقم باشد');
  if(S.cfg.madmanEnabled&&S.cfg.outsiderMode==='random2'&&S.cfg.doubleMode==='team'&&S.roster.length<4)return toast('برای حالت دو نفوذی هم‌تیمی همراه با دیوانه حداقل ۴ بازیکن لازم است');
  S.players=[...S.roster];S.scores={};
- S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null};
+ S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null,hostPin};
  persist();startRound()}
 /* موضوع هر دور از میان موضوع‌های مجاز؛ در صورت امکان هیچ‌وقت دو بار پشت‌سرهم تکراری نیست */
 function startRound(){
@@ -465,6 +468,30 @@ function share(){const g=S.g;
  else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('نتیجه کپی شد'),()=>toast('کپی نشد'));
  else toast('اشتراک‌گذاری پشتیبانی نمی‌شود')}
 function nextRound(){startRound()}
+function hostControls(){return "<div class='host-tools'><button class='btn alt big' onclick='hostActions()'>"+ic('shield',18)+" مدیریت گرداننده</button></div>"}
+function hostActions(){
+ const pin=prompt('رمز دو رقمی گرداننده را وارد کن:');
+ if(pin===null)return;
+ if(pin!==S.cur.hostPin)return toast('رمز گرداننده اشتباه است');
+ const action=prompt('۱ = لغو این دور بدون امتیاز\n۲ = حذف بازیکن از بازی');
+ if(action==='1'){if(confirm('این دور لغو شود؟ هیچ امتیازی ثبت نمی‌شود.'))voidCurrentRound('دور جاری لغو شد؛ امتیازی ثبت نشد.');return}
+ if(action==='2'){const list=S.players.map((p,i)=>(i+1)+'. '+p).join('\n');const raw=prompt('شماره بازیکنی که باید حذف شود:\n'+list);if(raw===null)return;const idx=Number(raw)-1;
+  if(!Number.isInteger(idx)||idx<0||idx>=S.players.length)return toast('شماره بازیکن معتبر نیست');
+  const min=S.cur.cfg.madmanEnabled&&S.cur.cfg.outsiderMode==='random2'&&S.cur.cfg.doubleMode==='team'?4:3;
+  if(S.players.length-1<min)return toast('با این حذف، تعداد بازیکنان از حداقل مجاز کمتر می‌شود');
+  if(!confirm('بازیکن «'+S.players[idx]+'» حذف شود؟ دور جاری هم بدون امتیاز لغو می‌شود.'))return;
+  const removed=S.players.splice(idx,1)[0];delete S.scores[removed];S.cur.done++;
+  if(S.cur.done>=S.cur.total){persist();go('home');toast(removed+' حذف شد؛ بازی به پایان رسید و دور لغو شد')}
+  else{persist();startRound();toast(removed+' حذف شد؛ دور جاری لغو شد و بازی ادامه دارد')}
+  return;
+ }
+ toast('عملیات نامعتبر است')
+}
+function voidCurrentRound(message){
+ S.cur.done++;
+ if(S.cur.done>=S.cur.total){persist();go('home');toast(message+' بازی به پایان رسید')}
+ else{persist();startRound();toast(message)}
+}
 
 const prog=(a,b)=>`<div class='bar'><i style='width:${a/b*100}%'></i></div>`;
 const leaders=(players,scores)=>{const m=Math.max(...players.map(p=>scores[p]||0));return{m,names:players.filter(p=>(scores[p]||0)===m)}};
@@ -520,7 +547,7 @@ ${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'
 ${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'>روش حدس کلمه در صورت وجود دو نفر خارج از ماجرا</span><span class='st choice-grid'><button class='${c.guessMode!=='shared'?'on':''}' onclick="setGuessMode('separate')">هر نفر جداگانه حدس بزند</button><button class='${c.guessMode==='shared'?'on':''}' onclick="setGuessMode('shared')">هر دو یک کلمه مشترک انتخاب کنند</button></span></div><p>در حالت جداگانه، هر فرد کشف‌شده به‌نوبت و محرمانه حدس می‌زند. در حالت مشترک، هر دو با هم فقط یک پاسخ ثبت می‌کنند.</p>`:''}
 ${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(c[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
 <button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
-<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.50</b></p>
+<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.51</b></p>
 <div class='settings-actions'><button class='btn alt' onclick='cancelSettings()'>برگشت</button><button class='btn' onclick='saveSettings()'>${ic('save',18)}ذخیره تنظیمات</button></div>
 </section>`},
 
