@@ -119,6 +119,7 @@ body.home .dock{display:block}
 .set.outsider-setting .st{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .set.outsider-setting .st button{width:auto;min-width:0;height:auto;min-height:44px;padding:8px 10px;white-space:normal;line-height:1.5;font:inherit}
 .set.outsider-setting .st button.on{background:var(--ac);color:var(--on);font-weight:800;border:1px solid var(--ac)}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.settings-head .btn{margin:0}.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choice-grid button{min-height:54px;padding:10px;border:1px solid var(--bd);border-radius:15px;background:var(--card2);color:var(--tx);font:inherit;cursor:pointer}.choice-grid button.on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:800}.settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.settings-actions .btn{margin:0}
 .set:last-of-type{border-bottom:0}
 .set .lb{flex:1;font-size:.9rem;line-height:1.6}
 .set .st{display:flex;align-items:center;gap:8px;flex:none}
@@ -286,13 +287,17 @@ const CFGROWS=[
 ['doubleBonus','امتیاز اضافه برای شناسایی هر دو نفر',0,10,1],
 ['secondWrong','جریمه‌ی رأی دوم اشتباه',-5,0,1]
 ];
-const CFGDEF={rounds:5,opts:6,timer:45,impWin:2,impLose:0,vEscape:1,vWin:1,vLose:2,outsiderMode:'single',doubleBonus:2,secondWrong:-1};
+const CFGDEF={rounds:5,opts:6,timer:45,impWin:2,impLose:0,vEscape:1,vWin:1,vLose:2,outsiderMode:'single',guessMode:'separate',doubleBonus:2,secondWrong:-1};
+let CFGDRAFT=null;
+function openSettings(){CFGDRAFT=Object.assign({},S.cfg);go('settings')}
+function cfgStep(k,d){const r=CFGROWS.find(x=>x[0]===k);if(!r)return;const c=CFGDRAFT||Object.assign({},S.cfg);c[k]=Math.min(r[3],Math.max(r[2],c[k]+d*r[4]));CFGDRAFT=c;go('settings',true)}
+function setOutsiderMode(v){const c=CFGDRAFT||Object.assign({},S.cfg);c.outsiderMode=v;CFGDRAFT=c;go('settings',true)}
+function setGuessMode(v){const c=CFGDRAFT||Object.assign({},S.cfg);c.guessMode=v;CFGDRAFT=c;go('settings',true)}
+function saveSettings(){if(!CFGDRAFT)return;S.cfg=Object.assign({},CFGDEF,CFGDRAFT);saveCfg();CFGDRAFT=null;go('home');toast('تنظیمات ذخیره شد')}
+function cancelSettings(){CFGDRAFT=null;go('home')}
+function cfgReset(){CFGDRAFT=Object.assign({},CFGDEF);go('settings',true)}
 function loadCfg(){try{return Object.assign({},CFGDEF,JSON.parse(localStorage.getItem('bm_cfg')||'{}'))}catch(e){return Object.assign({},CFGDEF)}}
 function saveCfg(){try{localStorage.setItem('bm_cfg',JSON.stringify(S.cfg))}catch(e){}}
-function cfgStep(k,d){const r=CFGROWS.find(x=>x[0]===k);S.cfg[k]=Math.min(r[3],Math.max(r[2],S.cfg[k]+d*r[4]));saveCfg();go('home',true)}
-function setOutsiderMode(v){S.cfg.outsiderMode=v;saveCfg();go('home',true)}
-function cfgReset(){S.cfg=Object.assign({},CFGDEF);saveCfg();go('home',true)}
-
 const rulesList=()=>{const c=S.cfg;return [
 'بازی چند دور دارد (تعداد دورها را قبل از شروع تنظیم می‌کنید) و در پایان، کسی که بیشترین مجموع امتیاز را دارد برنده است.',
 'موضوع هر دور تصادفی از میان موضوع‌های انتخابی شما می‌آید و دو دور پشت‌سرهم موضوع تکراری نمی‌شود.',
@@ -347,7 +352,7 @@ function startTimer(){clearTimer();const total=S.cur.cfg.timer||45;let left=tota
  const upd=()=>{const v=document.getElementById('tmv'),b=document.getElementById('tmb');if(v){v.textContent=fa(left);v.style.color=left<=10?'var(--bad)':''}if(b)b.style.width=(left/total*100)+'%'};
  upd();
  TM=setInterval(()=>{left--;upd();if(left<=0){clearTimer();timeUp()}},1000)}
-function timeUp(){if(S.screen==='jointGuess'){S.g.timeout=true;finishJointGuess();return}if(S.screen!=='guess')return;S.g.timeout=true;finish(S.sel!==null&&S.g.opts[S.sel]===S.g.word,true)}
+function timeUp(){if(S.screen==='sharedGuess'){S.g.timeout=true;finishSharedGuess();return}if(S.screen==='jointGuess'){S.g.timeout=true;finishJointGuess();return}if(S.screen!=='guess')return;S.g.timeout=true;finish(S.sel!==null&&S.g.opts[S.sel]===S.g.word,true)}
 
 /* انیمیشن محو فقط وقتی صفحه عوض می‌شود؛ با زدن دکمه‌های همان صفحه چشمک نمی‌زند */
 function go(s,keep){clearTimer();const view=s+':'+S.tab;const same=S.view===view;S.view=view;S.screen=s;S.sel=null;
@@ -355,7 +360,7 @@ function go(s,keep){clearTimer();const view=s+':'+S.tab;const same=S.view===view
  a.style.animation='none';if(!same){void a.offsetWidth;a.style.animation=''}
  a.innerHTML=V[s]()+((s==='home'&&S.tab==='game')?CREDIT:'');
  const n2=$('#nm');if(n2&&nv)n2.value=nv;
- renderDock();hydrateImg();if(s==='guess'||s==='jointGuess')startTimer();if(!keep)window.scrollTo(0,0)}
+ renderDock();hydrateImg();if(s==='guess'||s==='jointGuess'||s==='sharedGuess')startTimer();if(!keep)window.scrollTo(0,0)}
 function setTab(t){S.tab=t;go('home')}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 
@@ -415,7 +420,7 @@ function makeGuessOptions(){const g=S.g,k=S.cur.cfg.opts-1;let pool=sh(g.grp.fil
 function afterReveal(){const t=tallyInfo(),g=S.g;
  if(S.cur.cfg.outsiderMode==='random2'){
   g.caughtImps=t.caughtImps;g.impOutcomes=(g.imps||[g.imp]).map(i=>({id:i,caught:t.caughtImps.includes(i),guessed:false,wins:!t.caughtImps.includes(i)}));
-  if(g.caughtImps.length>0){makeGuessOptions();g.jointAnswers=[];g.jointStep=0;g.timeout=false;go('jointGuess')}
+  if(g.caughtImps.length>0){makeGuessOptions();g.jointAnswers=[];g.jointStep=0;g.timeout=false;go(g.caughtImps.length===2&&S.cur.cfg.guessMode==='shared'?'sharedGuess':'jointGuess')}
   else finishMulti();
   return;
  }
@@ -424,6 +429,7 @@ function guess(){finish(S.g.opts[S.sel]===S.g.word,true)}
 function registerJointGuess(){if(S.sel===null)return;const g=S.g;g.jointAnswers=g.jointAnswers||[];g.jointAnswers[g.jointStep]=S.sel;g.jointStep++;S.sel=null;go('jointGuess')}
 function jointBack(){const g=S.g;if(g.jointStep>0){g.jointStep--;g.jointAnswers.splice(g.jointStep);S.sel=null;go('jointGuess')}}
 function finishJointGuess(){const g=S.g,answers=g.jointAnswers||[];g.impOutcomes=g.imps.map(id=>{const k=g.caughtImps.indexOf(id),caught=k>=0,guessed=caught&&answers[k]!==undefined&&g.opts[answers[k]]===g.word;return{id,caught,guessed,wins:caught?guessed:true}});finishMulti()}
+function finishSharedGuess(){const g=S.g,correct=S.sel!==null&&g.opts[S.sel]===g.word;g.impOutcomes=g.imps.map(id=>{const caught=g.caughtImps.includes(id);return{id,caught,guessed:caught&&correct,wins:caught?correct:true}});finishMulti()}
 function finishMulti(){const g=S.g;g.impOutcomes=g.impOutcomes||g.imps.map(id=>({id,caught:false,guessed:false,wins:true}));g.impWins=g.impOutcomes.some(x=>x.wins);g.guessed=g.impOutcomes.some(x=>x.guessed);g.pts=S.players.map((p,i)=>{
   const own=g.impOutcomes.find(x=>x.id===i);if(own)return own.wins?S.cur.cfg.impWin:S.cur.cfg.impLose;
   const votes=g.votes[i]||[],correct=votes.filter(v=>(g.imps||[g.imp]).includes(v));let pts=0;
@@ -473,12 +479,7 @@ game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:S.cat==='custom
 ${CATS.map(c=>{const on=S.cat==='custom'?S.picks.includes(c.id):S.cat===c.id;return `<button class='cat ${on?'on':''}' data-c='${c.id}' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic(c.i,24)}</span>${c.n}</button>`}).join('')}
 </div>
 ${S.cat==='custom'?`<p>موضوع‌هایی را که می‌خواهید روشن کنید. هر دور یکی از آن‌ها تصادفی می‌آید و دو دور پشت‌سرهم یک موضوع نمی‌آید.${S.picks.length===0?` <b style='color:var(--bad)'>هنوز موضوعی انتخاب نکرده‌اید.</b>`:''}</p>`:''}
-<h2 class='sec'>تنظیمات بازی</h2>
-<section class='card'>
-<div class='set outsider-setting'><span class='lb'>تعداد افراد خارج از ماجرا</span><span class='st'><button class='${S.cfg.outsiderMode==='single'?'on':''}' onclick="setOutsiderMode('single')">یک نفر</button><button class='${S.cfg.outsiderMode==='random2'?'on':''}' onclick="setOutsiderMode('random2')">شانسی: یک یا دو نفر</button></span></div>
-${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(S.cfg[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
-<button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
-</section>
+<h2 class='sec'>تنظیمات بازی</h2><section class='card'><p>همه تنظیمات بازی در یک صفحه</p><button class='btn big' onclick='openSettings()'>${ic('settings',20)}باز کردن تنظیمات بازی</button><p>حالت فعلی: <b>${S.cfg.outsiderMode==='random2'?'شانسی: یک یا دو نفر بیرون از ماجرا':'یک نفر بیرون از ماجرا'}</b></p></section>
 <p>بازی بعد از هر دور خودکار ذخیره می‌شود. حداکثر ۵ بازی نگه داشته می‌شود و بازی‌های قبلی در بخش «قبلی‌ها» هستند. عکس و لوگوی بعضی کلمه‌ها از اینترنت گرفته می‌شود.</p>`},
 scores:()=>{if(!S.cur)return `
 <h2 class='sec'>جدول امتیازها</h2><div class='card stage'>${tile('trophy','mu')}<p>هنوز بازی‌ای در جریان نیست. یک بازی جدید بسازید یا از بخش «قبلی‌ها» یک بازی را ادامه دهید.</p></div>`;
@@ -500,6 +501,16 @@ rules:()=>`
 
 const V={
 home:()=>HOME[S.tab](),
+settings:()=>{const c=CFGDRAFT||S.cfg;return `
+<div class='settings-head'><h2 class='sec'>تنظیمات بازی</h2><span class='pill'>قابل تغییر</span></div>
+<section class='card'>
+<div class='set outsider-setting'><span class='lb'>تعداد افراد خارج از ماجرا</span><span class='st choice-grid'><button class='${c.outsiderMode==='single'?'on':''}' onclick="setOutsiderMode('single')">همیشه یک نفر</button><button class='${c.outsiderMode==='random2'?'on':''}' onclick="setOutsiderMode('random2')">شانسی: یک یا دو نفر</button></span></div>
+${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'>روش حدس کلمه در صورت وجود دو نفر خارج از ماجرا</span><span class='st choice-grid'><button class='${c.guessMode!=='shared'?'on':''}' onclick="setGuessMode('separate')">هر نفر جداگانه حدس بزند</button><button class='${c.guessMode==='shared'?'on':''}' onclick="setGuessMode('shared')">هر دو یک کلمه مشترک انتخاب کنند</button></span></div><p>در حالت جداگانه، هر فرد کشف‌شده به‌نوبت و محرمانه حدس می‌زند. در حالت مشترک، هر دو با هم فقط یک پاسخ ثبت می‌کنند.</p>`:''}
+${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(c[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
+<button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
+<div class='settings-actions'><button class='btn alt' onclick='cancelSettings()'>برگشت</button><button class='btn' onclick='saveSettings()'>${ic('save',18)}ذخیره تنظیمات</button></div>
+</section>`},
+
 
 pass:()=>{const g=S.g;return `${prog(g.ri,S.players.length)}
 <p style='text-align:center'><span class='pill'>دور ${fa(S.cur.done+1)} از ${fa(S.cur.total)}</span></p>
@@ -546,6 +557,7 @@ reveal:()=>{const g=S.g,t=tallyInfo(),multi=S.cur.cfg.outsiderMode==='random2';r
 <p>${multi?`${t.caughtImps.length} نفر از ${(g.imps||[g.imp]).length} نفر درست شناسایی شدند.`:t.caught?'گروه او را درست پیدا کرد! ولی هنوز یک فرصت دارد…':'بیشترین رأی به او نرسید و از دست گروه در رفت!'}</p>
 <button class='btn big' onclick='afterReveal()'>ادامه</button></div>`},
 
+sharedGuess:()=>{const g=S.g,tt=S.cur.cfg.timer||45;return `<div class='card'>${tile('users','mu')}<h2 class='sec' style='justify-content:center;text-align:center'>حدس مشترک دو نفر</h2><p style='text-align:center'>${g.caughtImps.map(i=>P(i)).join(' و ')} با هم فقط یک کلمه انتخاب کنند. این پاسخ برای هر دو ثبت می‌شود.</p><div class='tmr'><b id='tmv'>${fa(tt)}</b> <span>ثانیه</span><div class='bar'><i id='tmb' style='width:100%'></i></div></div>${g.opts.map((o,i)=>`<button class='opt' data-i='${i}' onclick='sel(${i})'>${esc(o)}</button>`).join('')}<button class='btn big' id='ok' disabled onclick='finishSharedGuess()'>ثبت پاسخ مشترک</button></div>`},
 jointGuess:()=>{const g=S.g,tt=S.cur.cfg.timer||45,step=g.jointStep||0,done=(g.jointAnswers||[]).length;return `<div class='card'>${tile('help','mu')}<h2 class='sec' style='justify-content:center;text-align:center'>حدس مشترک: ${P(g.caughtImps[step])}</h2>
 <p style='text-align:center'>گوشی را به این بازیکن بدهید. پاسخ نفر قبلی نمایش داده نمی‌شود.</p>
 <div class='tmr'><b id='tmv'>${fa(tt)}</b> <span>ثانیه</span><div class='bar'><i id='tmb' style='width:100%'></i></div></div>
