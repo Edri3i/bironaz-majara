@@ -42,6 +42,9 @@ android {
 // نسخه‌ی index.html ریشه‌ی پروژه را به assets اپ می‌آورد، بنابراین بازی فقط یک بار در ریپو نوشته می‌شود
 tasks.register('copyWebAssets', Copy) {
     from rootProject.file('index.html')
+    from(rootProject.file('assets')) {
+        into 'assets'
+    }
     into layout.buildDirectory.dir('generated/webassets')
 }
 
