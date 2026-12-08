@@ -287,12 +287,13 @@ const CFGROWS=[
 ['doubleBonus','امتیاز اضافه برای شناسایی هر دو نفر',0,10,1],
 ['secondWrong','جریمه‌ی رأی دوم اشتباه',-5,0,1]
 ];
-const CFGDEF={rounds:5,opts:6,timer:45,impWin:2,impLose:0,vEscape:1,vWin:1,vLose:2,outsiderMode:'single',guessMode:'separate',doubleBonus:2,secondWrong:-1};
+const CFGDEF={rounds:5,opts:6,timer:45,impWin:2,impLose:0,vEscape:1,vWin:1,vLose:2,outsiderMode:'single',doubleMode:'unknown',guessMode:'separate',doubleBonus:2,secondWrong:-1};
 let CFGDRAFT=null;
 function openSettings(){CFGDRAFT=Object.assign({},S.cfg);go('settings')}
 function cfgStep(k,d){const r=CFGROWS.find(x=>x[0]===k);if(!r)return;const c=CFGDRAFT||Object.assign({},S.cfg);c[k]=Math.min(r[3],Math.max(r[2],c[k]+d*r[4]));CFGDRAFT=c;go('settings',true)}
 function setOutsiderMode(v){const c=CFGDRAFT||Object.assign({},S.cfg);c.outsiderMode=v;CFGDRAFT=c;go('settings',true)}
 function setGuessMode(v){const c=CFGDRAFT||Object.assign({},S.cfg);c.guessMode=v;CFGDRAFT=c;go('settings',true)}
+function setDoubleMode(v){const c=CFGDRAFT||Object.assign({},S.cfg);c.doubleMode=v;CFGDRAFT=c;go('settings',true)}
 function saveSettings(){if(!CFGDRAFT)return;S.cfg=Object.assign({},CFGDEF,CFGDRAFT);saveCfg();CFGDRAFT=null;go('home');toast('تنظیمات ذخیره شد')}
 function cancelSettings(){CFGDRAFT=null;go('home')}
 function cfgReset(){CFGDRAFT=Object.assign({},CFGDEF);go('settings',true)}
@@ -301,7 +302,7 @@ function saveCfg(){try{localStorage.setItem('bm_cfg',JSON.stringify(S.cfg))}catc
 const rulesList=()=>{const c=S.cfg;return [
 'بازی چند دور دارد (تعداد دورها را قبل از شروع تنظیم می‌کنید) و در پایان، کسی که بیشترین مجموع امتیاز را دارد برنده است.',
 'موضوع هر دور تصادفی از میان موضوع‌های انتخابی شما می‌آید و دو دور پشت‌سرهم موضوع تکراری نمی‌شود.',
-'در هر دور، هر بازیکن به‌نوبت نقش مخفی‌اش را می‌بیند: کلمه‌ی سری یا «بیرون از ماجرا». در حالت شانسی ممکن است یک یا دو نفر بیرون از ماجرا باشند. به بازیکنان داخل ماجرا چند کلمه‌ی کمکی برای شناختن کلمه، و برای بعضی کلمه‌ها یک عکس یا لوگو هم نشان داده می‌شود.',
+'در هر دور، هر بازیکن به‌نوبت نقش مخفی‌اش را می‌بیند: کلمه‌ی سری یا «بیرون از ماجرا». در حالت شانسی ممکن است یک یا دو نفر بیرون از ماجرا باشند؛ در حالت هم‌تیمی، دو نفوذی هویت یکدیگر را می‌دانند. به بازیکنان داخل ماجرا چند کلمه‌ی کمکی برای شناختن کلمه، و برای بعضی کلمه‌ها یک عکس یا لوگو هم نشان داده می‌شود.',
 'به‌ترتیب، هر نفر از نفر بعدی یک سؤال درباره‌ی کلمه می‌پرسد، بدون اینکه خود کلمه را بگوید.',
 'در حالت عادی هر نفر به یک نفر رأی می‌دهد؛ در حالت شانسی یک یا دو نفر خارج از ماجرا هستند و هر بازیکن می‌تواند به یک یا دو نفر رأی بدهد.',
 'اگر جاسوس بیشترین رأی را بیاورد، فرصت دارد ظرف '+fa(c.timer)+' ثانیه کلمه را از بین '+fa(c.opts)+' گزینه‌ی نزدیک به هم حدس بزند. با تمام شدن زمان، گزینه‌ای که انتخاب کرده ثبت می‌شود و اگر چیزی انتخاب نکرده باشد حدسش غلط است.',
@@ -390,7 +391,7 @@ function startRound(){
  const c=CATS.find(x=>x.id===id);
  const n=S.players.length;
  const grp=c.g[Math.random()*c.g.length|0];
- const impCount=S.cur.cfg.outsiderMode==='random2'?(Math.random()<0.5?1:2):1;
+ const impCount=S.cur.cfg.outsiderMode==='random2'?(S.cur.cfg.doubleMode==='team'?2:(Math.random()<0.5?1:2)):1;
  const imps=sh([...Array(n).keys()]).slice(0,impCount);
  S.g={cat:c,grp:grp,word:grp[Math.random()*grp.length|0],imp:imps[0],imps,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
  getImg(c.id,S.g.word);
@@ -505,10 +506,11 @@ settings:()=>{const c=CFGDRAFT||S.cfg;return `
 <div class='settings-head'><h2 class='sec'>تنظیمات بازی</h2><span class='pill'>قابل تغییر</span></div>
 <section class='card'>
 <div class='set outsider-setting'><span class='lb'>تعداد افراد خارج از ماجرا</span><span class='st choice-grid'><button class='${c.outsiderMode==='single'?'on':''}' onclick="setOutsiderMode('single')">همیشه یک نفر</button><button class='${c.outsiderMode==='random2'?'on':''}' onclick="setOutsiderMode('random2')">شانسی: یک یا دو نفر</button></span></div>
+${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'>رابطه‌ی دو نفوذی</span><span class='st choice-grid'><button class='${c.doubleMode!=='team'?'on':''}' onclick="setDoubleMode('unknown')">ناشناس؛ هویت هم را نمی‌دانند</button><button class='${c.doubleMode==='team'?'on':''}' onclick="setDoubleMode('team')">هم‌تیمی؛ هویت هم را می‌دانند</button></span></div><p>${c.doubleMode==='team'?'در این حالت همیشه دو نفر خارج از ماجرا انتخاب می‌شوند و هرکدام نام هم‌تیمی خود را فقط در صفحه‌ی نقش خودش می‌بینند.':'در حالت ناشناس، اگر دو نفر خارج از ماجرا انتخاب شوند، از وجود یکدیگر باخبرند اما هویت هم را نمی‌دانند.'}</p>`:''}
 ${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'>روش حدس کلمه در صورت وجود دو نفر خارج از ماجرا</span><span class='st choice-grid'><button class='${c.guessMode!=='shared'?'on':''}' onclick="setGuessMode('separate')">هر نفر جداگانه حدس بزند</button><button class='${c.guessMode==='shared'?'on':''}' onclick="setGuessMode('shared')">هر دو یک کلمه مشترک انتخاب کنند</button></span></div><p>در حالت جداگانه، هر فرد کشف‌شده به‌نوبت و محرمانه حدس می‌زند. در حالت مشترک، هر دو با هم فقط یک پاسخ ثبت می‌کنند.</p>`:''}
 ${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(c[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
 <button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
-<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.48</b></p>
+<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.49</b></p>
 <div class='settings-actions'><button class='btn alt' onclick='cancelSettings()'>برگشت</button><button class='btn' onclick='saveSettings()'>${ic('save',18)}ذخیره تنظیمات</button></div>
 </section>`},
 
@@ -522,6 +524,7 @@ pass:()=>{const g=S.g;return `${prog(g.ri,S.players.length)}
 role:()=>{const g=S.g,out=(g.imps||[g.imp]).includes(g.ri);return `${prog(g.ri+1,S.players.length)}
 <p style='text-align:center;margin:0'>${P(g.ri)}</p>
 ${out?`<div class='role out'>${tile('eyeoff','bad')}<h1>تو بیرون از ماجرایی!</h1>
+${S.cur.cfg.doubleMode==='team'&&g.imps.length===2?`<p>هم‌تیمی تو: <b>${esc(S.players[g.imps.find(i=>i!==g.ri)])}</b></p><p>با هم همکاری کنید؛ هویت شما برای بقیه مخفی است.</p>`:''}
 <p>کلمه را نمی‌دانی. فقط دسته‌بندی را می‌دانی:</p><span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span>
 <p>وانمود کن می‌دانی و قبل از لو رفتن حدس بزن!</p></div>`
 :`<div class='role in'>${tile('shield','ok')}<h1>تو داخل ماجرایی</h1>
