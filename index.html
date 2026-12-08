@@ -396,8 +396,10 @@ function goHome(){go('home')}
 function nextRole(){S.g.ri++;S.g.ri>=S.players.length?go('ask'):go('pass')}
 function nextQ(){S.g.qi++;go('ask')}
 function newRound(){S.g.order=sh(S.g.order);S.g.qi=0;go('ask')}
-function toggleVote(i){const a=S.g.voteSel||[];const k=a.indexOf(i);if(k>=0)a.splice(k,1);else{if(a.length>=2)return toast('حداکثر دو رأی می‌توانی ثبت کنی');a.push(i)}S.g.voteSel=a;document.querySelectorAll('.opt.vote').forEach(b=>b.classList.toggle('on',a.includes(+b.dataset.i)));const ok=$('#ok');if(ok)ok.disabled=!a.length}
-function castVote(){const a=S.g.voteSel||[];if(!a.length)return;S.g.votes.push([...a]);S.g.voteSel=[];S.g.vi++;S.g.vi>=S.players.length?go('tally'):go('vpass')}
+function paintVoteSelection(){const a=S.g.voteSel||[];document.querySelectorAll('.opt.vote').forEach(b=>b.classList.toggle('on',a.includes(Number(b.dataset.i))));const ok=$('#ok');if(ok)ok.disabled=a.length===0}
+function selectSingleVote(i){if(!Number.isInteger(i)||i<0||i>=S.players.length||i===S.g.vi)return;S.g.voteSel=[i];paintVoteSelection()}
+function toggleVote(i){if(!Number.isInteger(i)||i<0||i>=S.players.length||i===S.g.vi)return;const a=[...(S.g.voteSel||[])],k=a.indexOf(i);if(k>=0)a.splice(k,1);else{if(a.length>=2)return toast('حداکثر دو رأی می‌توانی ثبت کنی');a.push(i)}S.g.voteSel=a;paintVoteSelection()}
+function castVote(){const a=[...(S.g.voteSel||[])],multi=S.cur.cfg.outsiderMode==='random2';if(!a.length)return toast('حداقل یک نفر را انتخاب کن');if(a.length>(multi?2:1)||a.some(i=>!Number.isInteger(i)||i<0||i>=S.players.length||i===S.g.vi)||new Set(a).size!==a.length)return toast('انتخاب رأی معتبر نیست');S.g.votes[S.g.vi]=a;S.g.voteSel=[];S.g.vi++;S.g.vi>=S.players.length?go('tally'):go('vpass')}
 function tallyInfo(){const n=S.players.length,c=Array(n).fill(0);S.g.votes.forEach(v=>(Array.isArray(v)?v:[v]).forEach(i=>{if(Number.isInteger(i))c[i]++}));
  const m=Math.max(...c),tops=c.map((x,i)=>x===m?i:-1).filter(i=>i>=0);
  if(S.cur.cfg.outsiderMode!=='random2')return{c,m,caught:tops.length===1&&tops[0]===S.g.imp,caughtImps:tops.length===1&&tops[0]===S.g.imp?[S.g.imp]:[]};
@@ -527,8 +529,8 @@ vpass:()=>{const g=S.g;return `${prog(g.vi,S.players.length)}
 vsel:()=>{const g=S.g,multi=S.cur.cfg.outsiderMode==='random2';return `${prog(g.vi+1,S.players.length)}
 <div class='card'><h2 class='sec'>${P(g.vi)}، ${multi?'به یک یا دو نفر که فکر می‌کنی بیرون از ماجرا هستند رأی بده':'به نظرت چه کسی بیرون از ماجراست؟'}</h2>
 ${multi?`<p>می‌توانی یک یا دو نفر را انتخاب کنی.</p>`:''}
-${S.players.map((p,i)=>i===g.vi?'':`<button class='opt vote ${(g.voteSel||[]).includes(i)?'on':''}' data-i='${i}' onclick='${multi?'toggleVote':'sel'}(${i})'>${esc(p)}</button>`).join('')}
-<button class='btn big' id='ok' ${multi?(g.voteSel||[]).length?'':'disabled':'disabled'} onclick='castVote()'>ثبت رأی</button></div>`},
+${S.players.map((p,i)=>i===g.vi?'':`<button class='opt vote ${(g.voteSel||[]).includes(i)?'on':''}' data-i='${i}' onclick='${multi?'toggleVote':'selectSingleVote'}(${i})'>${esc(p)}</button>`).join('')}
+<button class='btn big' id='ok' ${((g.voteSel||[]).length)?'':'disabled'} onclick='castVote()'>ثبت رأی</button></div>`},
 
 tally:()=>{const t=tallyInfo();
  return `<div class='card'><h2 class='sec'>نتیجه‌ی رأی‌گیری</h2>
