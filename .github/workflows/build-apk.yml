@@ -23,7 +23,26 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
+      - name: Obfuscate embedded JavaScript
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess, tempfile
+          p = pathlib.Path('index.html')
+          html = p.read_text(encoding='utf-8')
+          pattern = re.compile(r'(<script\b[^>]*>)(.*?)(</script\s*>)', re.I | re.S)
+          def obfuscate(match):
+              opening, code, closing = match.groups()
+              if not code.strip() or re.search(r'\bsrc\s*=', opening, re.I):
+                  return match.group(0)
+              with tempfile.TemporaryDirectory() as d:
+                  src, dst = pathlib.Path(d)/'input.js', pathlib.Path(d)/'output.js'
+                  src.write_text(code, encoding='utf-8')
+                  subprocess.run(['npx', '--yes', 'javascript-obfuscator', str(src), '--output', str(dst), '--compact', 'true', '--control-flow-flattening', 'true', '--string-array', 'true', '--string-array-encoding', 'base64', '--string-array-threshold', '0.75'], check=True)
+                  return opening + dst.read_text(encoding='utf-8') + closing
+          p.write_text(pattern.sub(obfuscate, html), encoding='utf-8')
+          PY
+
+      - name: Build debug APK with R8
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4

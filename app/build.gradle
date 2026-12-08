@@ -10,13 +10,18 @@ android {
         applicationId 'ir.bironaz.majara'
         minSdk 24
         targetSdk 34
-        versionCode 47
-        versionName '1.0.47'
+        versionCode 48
+        versionName '1.0.48'
     }
 
     buildTypes {
+        debug {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
         release {
-            minifyEnabled false
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 

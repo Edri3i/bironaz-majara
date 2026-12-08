@@ -508,7 +508,7 @@ settings:()=>{const c=CFGDRAFT||S.cfg;return `
 ${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'>روش حدس کلمه در صورت وجود دو نفر خارج از ماجرا</span><span class='st choice-grid'><button class='${c.guessMode!=='shared'?'on':''}' onclick="setGuessMode('separate')">هر نفر جداگانه حدس بزند</button><button class='${c.guessMode==='shared'?'on':''}' onclick="setGuessMode('shared')">هر دو یک کلمه مشترک انتخاب کنند</button></span></div><p>در حالت جداگانه، هر فرد کشف‌شده به‌نوبت و محرمانه حدس می‌زند. در حالت مشترک، هر دو با هم فقط یک پاسخ ثبت می‌کنند.</p>`:''}
 ${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(c[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
 <button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
-<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.47</b></p>
+<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.48</b></p>
 <div class='settings-actions'><button class='btn alt' onclick='cancelSettings()'>برگشت</button><button class='btn' onclick='saveSettings()'>${ic('save',18)}ذخیره تنظیمات</button></div>
 </section>`},
 
