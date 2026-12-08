@@ -352,7 +352,7 @@ function startTimer(){clearTimer();const total=S.cur.cfg.timer||45;let left=tota
  const upd=()=>{const v=document.getElementById('tmv'),b=document.getElementById('tmb');if(v){v.textContent=fa(left);v.style.color=left<=10?'var(--bad)':''}if(b)b.style.width=(left/total*100)+'%'};
  upd();
  TM=setInterval(()=>{left--;upd();if(left<=0){clearTimer();timeUp()}},1000)}
-function timeUp(){if(S.screen==='sharedGuess'){S.g.timeout=true;finishSharedGuess();return}if(S.screen==='jointGuess'){S.g.timeout=true;finishJointGuess();return}if(S.screen!=='guess')return;S.g.timeout=true;finish(S.sel!==null&&S.g.opts[S.sel]===S.g.word,true)}
+function timeUp(){if(S.screen==='sharedGuess'){S.g.timeout=true;finishSharedGuess();return}if(S.screen==='jointGuess'){const g=S.g;g.jointAnswers=g.jointAnswers||[];g.jointAnswers[g.jointStep]=S.sel===null?null:S.sel;g.jointStep++;S.sel=null;if(g.jointStep>=g.caughtImps.length){g.timeout=true;finishJointGuess()}else{g.timeout=false;go('jointGuess')}return}if(S.screen!=='guess')return;S.g.timeout=true;finish(S.sel!==null&&S.g.opts[S.sel]===S.g.word,true)}
 
 /* انیمیشن محو فقط وقتی صفحه عوض می‌شود؛ با زدن دکمه‌های همان صفحه چشمک نمی‌زند */
 function go(s,keep){clearTimer();const view=s+':'+S.tab;const same=S.view===view;S.view=view;S.screen=s;S.sel=null;
@@ -558,7 +558,7 @@ reveal:()=>{const g=S.g,t=tallyInfo(),multi=S.cur.cfg.outsiderMode==='random2';r
 <button class='btn big' onclick='afterReveal()'>ادامه</button></div>`},
 
 sharedGuess:()=>{const g=S.g,tt=S.cur.cfg.timer||45;return `<div class='card'>${tile('users','mu')}<h2 class='sec' style='justify-content:center;text-align:center'>حدس مشترک دو نفر</h2><p style='text-align:center'>${g.caughtImps.map(i=>P(i)).join(' و ')} با هم فقط یک کلمه انتخاب کنند. این پاسخ برای هر دو ثبت می‌شود.</p><div class='tmr'><b id='tmv'>${fa(tt)}</b> <span>ثانیه</span><div class='bar'><i id='tmb' style='width:100%'></i></div></div>${g.opts.map((o,i)=>`<button class='opt' data-i='${i}' onclick='sel(${i})'>${esc(o)}</button>`).join('')}<button class='btn big' id='ok' disabled onclick='finishSharedGuess()'>ثبت پاسخ مشترک</button></div>`},
-jointGuess:()=>{const g=S.g,tt=S.cur.cfg.timer||45,step=g.jointStep||0,done=(g.jointAnswers||[]).length;return `<div class='card'>${tile('help','mu')}<h2 class='sec' style='justify-content:center;text-align:center'>حدس مشترک: ${P(g.caughtImps[step])}</h2>
+jointGuess:()=>{const g=S.g,tt=S.cur.cfg.timer||45,step=g.jointStep||0,done=(g.jointAnswers||[]).length;return `<div class='card'>${tile('help','mu')}<h2 class='sec' style='justify-content:center;text-align:center'>حدس جداگانه: ${P(g.caughtImps[step])}</h2>
 <p style='text-align:center'>گوشی را به این بازیکن بدهید. پاسخ نفر قبلی نمایش داده نمی‌شود.</p>
 <div class='tmr'><b id='tmv'>${fa(tt)}</b> <span>ثانیه</span><div class='bar'><i id='tmb' style='width:100%'></i></div></div>
 ${g.opts.map((o,i)=>`<button class='opt' data-i='${i}' onclick='sel(${i})'>${esc(o)}</button>`).join('')}
