@@ -104,6 +104,7 @@ body.home .dock{display:block}
 .srow:last-child{border-bottom:0}
 .srow .nm2{flex:1}
 .srow .gain{color:var(--ok);font-size:.85rem;font-weight:800}
+.srow .gain.neg{color:var(--bad)}
 .rk{width:30px;height:30px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:.9rem}
 .rk.first{background:var(--ac);color:var(--on)}
 .steps{margin:0;padding:0;list-style:none}
@@ -563,7 +564,7 @@ result:()=>{const g=S.g,w=g.impWins,c=S.cur,fin=c.done>=c.total,L=leaders(S.play
 <p>کلمه: <b style='color:var(--acx)'>${esc(g.word)}</b> · ${g.cat.n}<br>بیرون از ماجرا: <b>${(g.imps||[g.imp]).map(i=>P(i)).join(' و ')}</b></p>
 ${g.impOutcomes?`<p>${g.impOutcomes.map(o=>`${P(o.id)}: ${o.wins?'برنده شد':'امتیاز نگرفت'}${o.caught?(o.guessed?'، حدس درست':'، حدس غلط'):'، کشف نشد'}`).join('<br>')}</p>`:''}${imgBox(g.cat.id,g.word)}</div>
 <div class='card'><h2 class='sec'>جدول امتیازها</h2>
-${S.players.map((p,i)=>i).sort((a,b)=>(S.scores[S.players[b]]||0)-(S.scores[S.players[a]]||0)).map((i,k)=>`<div class='srow'><span class='rk ${k===0?'first':''}'>${fa(k+1)}</span><span class='nm2'>${esc(S.players[i])}</span>${g.pts[i]?`<span class='gain'>+${fa(g.pts[i])}</span>`:''}<b>${fa(S.scores[S.players[i]]||0)}</b></div>`).join('')}</div>
+${S.players.map((p,i)=>i).sort((a,b)=>(S.scores[S.players[b]]||0)-(S.scores[S.players[a]]||0)).map((i,k)=>`<div class='srow'><span class='rk ${k===0?'first':''}'>${fa(k+1)}</span><span class='nm2'>${esc(S.players[i])}</span>${g.pts[i]?`<span class='gain ${g.pts[i]<0?'neg':''}'>${g.pts[i]>0?'+':''}${fa(g.pts[i])}</span>`:''}<b>${fa(S.scores[S.players[i]]||0)}</b></div>`).join('')}</div>
 ${fin?`<div class='card stage'>${tile('trophy')}<div class='win'>پایان بازی!</div><p>برنده: <b style='color:var(--acx)'>${L.names.map(esc).join('، ')}</b> با ${fa(L.m)} امتیاز</p></div>
 <button class='btn big' onclick='goHome()'>بازگشت و ساخت بازی جدید</button>`
 :`<button class='btn big' onclick='nextRound()'>${ic('redo',20)}دور بعد</button>
