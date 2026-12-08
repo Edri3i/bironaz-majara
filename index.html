@@ -496,7 +496,7 @@ pass:()=>{const g=S.g;return `${prog(g.ri,S.players.length)}
 <p>فقط ${P(g.ri)} حق دیدن صفحه‌ی بعد را دارد. بقیه چشم‌هایشان را ببندند!</p>
 <button class='btn big' onclick='goRole()'>آماده‌ام، نقشم را نشان بده</button></div>`},
 
-role:()=>{const g=S.g,out=g.imps.includes(g.ri);return `${prog(g.ri+1,S.players.length)}
+role:()=>{const g=S.g,out=(g.imps||[g.imp]).includes(g.ri);return `${prog(g.ri+1,S.players.length)}
 <p style='text-align:center;margin:0'>${P(g.ri)}</p>
 ${out?`<div class='role out'>${tile('eyeoff','bad')}<h1>تو بیرون از ماجرایی!</h1>
 <p>کلمه را نمی‌دانی. فقط دسته‌بندی را می‌دانی:</p><span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span>
