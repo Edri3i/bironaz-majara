@@ -7,7 +7,7 @@
 <script>try{var t=localStorage.getItem('bm_theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap'>
 <style>
-.host-headbtn{width:40px;height:40px;flex:none;border-radius:13px;background:var(--card);border:1px solid var(--bd);color:var(--tx);display:none;place-items:center;padding:0;cursor:pointer}.host-modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.68);display:grid;place-items:center;padding:18px}.host-panel{width:min(420px,100%);max-height:85vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:22px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.4)}.host-panel h2{font-size:1.1rem;margin:0 0 12px}.host-panel p{font-size:.9rem}.host-panel input[type=password],.host-panel input[type=text]{width:100%;margin:8px 0 12px}.host-actions{display:grid;gap:9px}.host-actions .btn{width:100%;margin:0}.host-player{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--bd)}.host-player input{flex:none;width:20px;height:20px;accent-color:var(--ac)}.host-foot{display:flex;gap:8px;margin-top:14px}.host-foot .btn{flex:1;margin:0}
+.host-headbtn{width:40px;height:40px;flex:none;border-radius:13px;background:var(--card);border:1px solid var(--bd);color:var(--tx);display:none;place-items:center;padding:0;cursor:pointer}.host-modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.68);display:grid;place-items:center;padding:18px}.host-panel{width:min(420px,100%);max-height:85vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:22px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.4)}.host-panel h2{font-size:1.1rem;margin:0 0 12px}.host-panel p{font-size:.9rem}.host-panel input[type=password],.host-panel input[type=text]{width:100%;margin:8px 0 12px}.host-actions{display:grid;gap:9px}.host-actions .btn{width:100%;margin:0}.host-player{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--bd)}.host-player input{flex:none;width:20px;height:20px;accent-color:var(--ac)}.host-foot{display:flex;gap:8px;margin-top:14px}.host-foot .btn{flex:1;margin:0}.removed-tag{display:inline-flex;align-items:center;margin-inline-start:7px;padding:2px 7px;border-radius:7px;background:rgba(225,29,72,.12);color:var(--bad);font-size:.72rem;font-weight:800;white-space:nowrap}
 :root{color-scheme:dark;--bg:#121212;--card:#1e1e20;--card2:#2a2a2d;--bd:#323236;--tx:#f5f5f4;--mu:#a0a0a8;--ac:#ffd60a;--acx:#ffd60a;--on:#16130a;--ok:#34d399;--bad:#fb7185;--glow:rgba(255,214,10,.16);--nav:#1a1a1c}
 :root[data-theme='light']{color-scheme:light;--bg:#f4f4ef;--card:#ffffff;--card2:#efeee8;--bd:#e3e2da;--tx:#17171a;--mu:#6a6a72;--acx:#8a6a00;--ok:#059669;--bad:#e11d48;--glow:rgba(255,214,10,.4);--nav:#ffffff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -323,7 +323,7 @@ function loadPicks(){try{const a=JSON.parse(localStorage.getItem('bm_picks')||'[
 function savePicks(){try{localStorage.setItem('bm_picks',JSON.stringify(S.picks))}catch(e){}}
 /* S.roster = فهرست بازیکنان صفحه‌ی اصلی؛ S.players و S.scores = بازیِ در حال اجرا
    S.cat = 'random' (همه) | 'custom' (انتخاب دلخواه از S.picks) | شناسه‌ی یک دسته */
-const S={screen:'home',tab:'game',view:'',roster:load().slice(0,8),players:[],cat:'random',picks:loadPicks(),scores:{},cfg:loadCfg(),cur:null,g:null,sel:null,hostPinDraft:''};
+const S={screen:'home',tab:'game',view:'',roster:load().slice(0,8),players:[],cat:'random',picks:loadPicks(),scores:{},eliminated:[],cfg:loadCfg(),cur:null,g:null,sel:null,hostPinDraft:''};
 let TM=null;
 const P=i=>esc(S.players[i]);
 const NAV=[['game','home','بازی'],['scores','chart','امتیازها'],['saves','hist','قبلی‌ها'],['rules','book','قوانین']];
@@ -333,10 +333,10 @@ const CREDIT=`<div class='credit'>ساخته‌شده توسط <b><bdi dir='ltr'
 function loadSaves(){try{const a=JSON.parse(localStorage.getItem('bm_saves')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function writeSaves(a){try{localStorage.setItem('bm_saves',JSON.stringify(a));return true}catch(e){return false}}
 function persist(){const c=S.cur;if(!c)return;
- const rec={id:c.id,players:S.players,scores:S.scores,done:c.done,total:c.total,cfg:c.cfg,cat:c.cat,last:c.last||null,hostPin:c.hostPin||null,finished:c.done>=c.total,updated:Date.now()};
+ const rec={id:c.id,players:S.players,eliminated:S.eliminated||[],scores:S.scores,done:c.done,total:c.total,cfg:c.cfg,cat:c.cat,last:c.last||null,hostPin:c.hostPin||null,finished:c.done>=c.total,updated:Date.now()};
  const a=loadSaves().filter(x=>x.id!==c.id);a.unshift(rec);a.sort((x,y)=>y.updated-x.updated);writeSaves(a.slice(0,5))}
 function resume(id){const r=loadSaves().find(x=>x.id===id);if(!r||r.finished)return;
- S.players=[...r.players];S.scores=Object.assign({},r.scores);
+ S.players=[...r.players];S.eliminated=[...(r.eliminated||[])];S.scores=Object.assign({},r.scores);
  S.cur={id:r.id,total:r.total,done:r.done,cfg:Object.assign({},CFGDEF,r.cfg),cat:r.cat,last:r.last||null,hostPin:r.hostPin||null};if(!S.cur.hostPin){const pin=prompt('برای این بازی ذخیره‌شده یک رمز دو رقمی برای گرداننده تعیین کن:');if(!/^\d{2}$/.test(pin||''))return toast('رمز باید دقیقاً دو رقم باشد');S.cur.hostPin=pin}startRound()}
 function delSave(id){const a=loadSaves(),next=a.filter(x=>String(x.id)!==String(id));if(next.length===a.length)return toast('این بازی در فهرست پیدا نشد');if(!writeSaves(next))return toast('حذف بازی انجام نشد؛ حافظه‌ی گوشی در دسترس نیست');go('home',true);toast('بازی با موفقیت حذف شد')}
 function saveExit(){persist();S.tab='saves';go('home');toast('بازی ذخیره شد')}
@@ -387,7 +387,7 @@ function newGame(){
  if(!/^\d{2}$/.test(hostPin)){ $('#hostPin')?.focus(); return toast('ابتدا رمز گرداننده را دقیقاً با دو رقم وارد کنید'); }
  S.hostPinDraft=hostPin;
  if(S.cfg.madmanEnabled&&S.cfg.outsiderMode==='random2'&&S.cfg.doubleMode==='team'&&S.roster.length<4)return toast('برای حالت دو نفوذی هم‌تیمی همراه با دیوانه حداقل ۴ بازیکن لازم است');
- S.players=[...S.roster];S.scores={};
+ S.players=[...S.roster];S.eliminated=[];S.scores={};
  S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null,hostPin};
  S.hostPinDraft=''; persist();startRound()}
 /* موضوع هر دور از میان موضوع‌های مجاز؛ در صورت امکان هیچ‌وقت دو بار پشت‌سرهم تکراری نیست */
@@ -474,11 +474,17 @@ function hostModal(html){let old=document.getElementById('hostModal');if(old)old
 function closeHostModal(){const d=document.getElementById('hostModal');if(d)d.remove()}
 function openHostModal(){if(!S.cur)return;hostModal("<h2>مدیریت گرداننده</h2><p>رمز دو رقمی را وارد کن.</p><input id='hostPinEntry' type='password' inputmode='numeric' maxlength='2' pattern='[0-9۰-۹٠-٩]{2}' autocomplete='off' placeholder='••' onkeydown=\"if(event.key==='Enter')verifyHostPin()\"><button class='btn big' onclick='verifyHostPin()'>تأیید رمز</button><button class='ghost' onclick='closeHostModal()'>انصراف</button>");setTimeout(()=>{const e=document.getElementById('hostPinEntry');if(e)e.focus()},80)}
 function normalizeHostPin(v){return String(v||'').replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])}
-function verifyHostPin(){const el=document.getElementById('hostPinEntry'),pin=normalizeHostPin(el&&el.value);if(!/^\d{2}$/.test(pin))return toast('رمز باید دقیقاً دو رقم باشد');if(pin!==String(S.cur.hostPin||''))return toast('رمز گرداننده اشتباه است');hostModal("<h2>مدیریت گرداننده</h2><div class='host-actions'><button class='btn' onclick='confirmVoidRound()'>لغو دور جاری بدون ثبت امتیاز</button><button class='btn alt' onclick='choosePlayersToRemove()'>حذف بازیکن‌ها</button></div><button class='ghost' onclick='closeHostModal()'>بستن</button>")}
+function verifyHostPin(){const el=document.getElementById('hostPinEntry'),pin=normalizeHostPin(el&&el.value);if(!/^\d{2}$/.test(pin))return toast('رمز باید دقیقاً دو رقم باشد');if(pin!==String(S.cur.hostPin||''))return toast('رمز گرداننده اشتباه است');hostModal("<h2>مدیریت گرداننده</h2><div class='host-actions'><button class='btn' onclick='confirmVoidRound()'>لغو دور جاری بدون ثبت امتیاز</button><button class='btn alt' onclick='choosePlayersToRemove()'>حذف بازیکن‌ها</button><button class='btn alt' onclick='openAddPlayer()'>افزودن بازیکن جدید</button><button class='btn alt' onclick='choosePlayerToRename()'>ویرایش نام بازیکن</button></div><button class='ghost' onclick='closeHostModal()'>بستن</button>")}
 function confirmVoidRound(){hostModal("<h2>لغو دور جاری</h2><p>این دور بدون ثبت هیچ امتیازی لغو شود؟</p><div class='host-foot'><button class='btn alt' onclick='openHostModal()'>بازگشت</button><button class='btn' onclick=\"closeHostModal();voidCurrentRound('دور جاری لغو شد؛ امتیازی ثبت نشد.')\">تأیید لغو</button></div>")}
 function choosePlayersToRemove(){const rows=S.players.map((p,i)=>"<label class='host-player'><input type='checkbox' value='"+i+"'><span>"+fa(i+1)+". "+esc(p)+"</span></label>").join('');hostModal("<h2>حذف بازیکن‌ها</h2><p>یک یا چند بازیکن را انتخاب کن. دور فعلی بدون امتیاز لغو می‌شود.</p><div>"+rows+"</div><div class='host-foot'><button class='btn alt' onclick='openHostModal()'>بازگشت</button><button class='btn' onclick='reviewPlayersToRemove()'>ادامه</button></div>")}
 function reviewPlayersToRemove(){const els=[...document.querySelectorAll('#hostModal input[type=checkbox]:checked')];HOST_REMOVE_IDS=els.map(e=>Number(e.value));if(!HOST_REMOVE_IDS.length)return toast('حداقل یک بازیکن را انتخاب کن');const min=S.cur.cfg.madmanEnabled&&S.cur.cfg.outsiderMode==='random2'&&S.cur.cfg.doubleMode==='team'?4:3;if(S.players.length-HOST_REMOVE_IDS.length<min)return toast('با این حذف، تعداد بازیکنان از حداقل مجاز کمتر می‌شود');const names=HOST_REMOVE_IDS.map(i=>S.players[i]);hostModal("<h2>تأیید حذف بازیکن‌ها</h2><p>این بازیکن‌ها حذف شوند؟</p><p><b>"+names.map(esc).join('، ') +"</b></p><p>دور جاری بدون امتیاز لغو می‌شود.</p><div class='host-foot'><button class='btn alt' onclick='choosePlayersToRemove()'>بازگشت</button><button class='btn' onclick='applyPlayersRemoval()'>حذف و ادامه بازی</button></div>")}
-function applyPlayersRemoval(){const ids=HOST_REMOVE_IDS.slice().sort((a,b)=>b-a);if(!ids.length)return closeHostModal();const names=ids.map(i=>S.players[i]);ids.forEach(i=>{const removed=S.players.splice(i,1)[0];delete S.scores[removed]});S.cur.done++;closeHostModal();if(S.cur.done>=S.cur.total){persist();go('home');toast(names.join('، ')+' حذف شدند؛ بازی به پایان رسید')}else{persist();startRound();toast(names.join('، ')+' حذف شدند؛ دور جاری لغو شد و بازی ادامه دارد')}}
+function finishHostChange(message){S.cur.done++;closeHostModal();if(S.cur.done>=S.cur.total){persist();go('home');toast(message+'؛ بازی به پایان رسید')}else{persist();startRound();toast(message+'؛ دور جاری بدون امتیاز لغو شد و دور بعد آغاز شد')}}
+function applyPlayersRemoval(){const ids=HOST_REMOVE_IDS.slice().sort((a,b)=>b-a);if(!ids.length)return closeHostModal();const names=ids.map(i=>S.players[i]);ids.forEach(i=>{const removed=S.players.splice(i,1)[0];if(!S.eliminated.includes(removed))S.eliminated.push(removed)});finishHostChange(names.join('، ')+' حذف شدند')}
+function openAddPlayer(){hostModal("<h2>افزودن بازیکن جدید</h2><p>نام بازیکن جدید را وارد کن.</p><input id='hostNewName' type='text' maxlength='14' autocomplete='off' placeholder='نام بازیکن' onkeydown=\"if(event.key==='Enter')addHostPlayer()\"><div class='host-foot'><button class='btn alt' onclick='openHostModal()'>بازگشت</button><button class='btn' onclick='addHostPlayer()'>افزودن</button></div>");setTimeout(()=>document.getElementById('hostNewName')?.focus(),80)}
+function addHostPlayer(){const el=document.getElementById('hostNewName'),name=(el?.value||'').trim();if(!name)return toast('نام بازیکن را وارد کن');if(S.players.length>=8)return toast('حداکثر ۸ بازیکن فعال مجاز است');if(S.players.concat(S.eliminated||[]).includes(name))return toast('این نام قبلاً در بازی وجود دارد');S.players.push(name);S.scores[name]=0;finishHostChange(name+' اضافه شد')}
+function choosePlayerToRename(){const rows=S.players.map((p,i)=>\"<button class='btn alt' style='width:100%;margin:4px 0' onclick='editHostPlayer(\"+i+\")'>\"+esc(p)+\"</button>\").join('');hostModal(\"<h2>ویرایش نام بازیکن</h2><p>بازیکن موردنظر را انتخاب کن.</p>\"+rows+\"<button class='ghost' onclick='openHostModal()'>بازگشت</button>\")}
+function editHostPlayer(i){if(!Number.isInteger(i)||i<0||i>=S.players.length)return;const old=S.players[i];hostModal(\"<h2>ویرایش نام</h2><p>نام جدید برای <b>\"+esc(old)+\"</b> وارد کن.</p><input id='hostEditName' type='text' maxlength='14' value='\"+esc(old)+\"' autocomplete='off' onkeydown=\\\"if(event.key==='Enter')applyHostRename(\"+i+\")\\\"><div class='host-foot'><button class='btn alt' onclick='choosePlayerToRename()'>بازگشت</button><button class='btn' onclick='applyHostRename(\"+i+\")'>ذخیره</button></div>\");setTimeout(()=>{const e=document.getElementById('hostEditName');if(e){e.focus();e.select()}},80)}
+function applyHostRename(i){if(!Number.isInteger(i)||i<0||i>=S.players.length)return;const el=document.getElementById('hostEditName'),name=(el?.value||'').trim(),old=S.players[i];if(!name)return toast('نام جدید را وارد کن');if(name!==old&&(S.players.some((p,j)=>j!==i&&p===name)||(S.eliminated||[]).includes(name)))return toast('این نام قبلاً در بازی وجود دارد');if(name===old)return openHostModal();S.scores[name]=S.scores[old]||0;delete S.scores[old];S.players[i]=name;const ri=S.roster.indexOf(old);if(ri>=0){S.roster[ri]=name;save()}finishHostChange('نام '+old+' به '+name+' تغییر کرد')}
 function voidCurrentRound(message){
  S.cur.done++;
  if(S.cur.done>=S.cur.total){persist();go('home');toast(message+' بازی به پایان رسید')}
@@ -487,6 +493,7 @@ function voidCurrentRound(message){
 
 const prog=(a,b)=>`<div class='bar'><i style='width:${a/b*100}%'></i></div>`;
 const leaders=(players,scores)=>{const m=Math.max(...players.map(p=>scores[p]||0));return{m,names:players.filter(p=>(scores[p]||0)===m)}};
+function scoreRows(pts){const active=S.players.map((p,i)=>({p,i,removed:false})).sort((a,b)=>(S.scores[b.p]||0)-(S.scores[a.p]||0));const gone=(S.eliminated||[]).map(p=>({p,removed:true})).sort((a,b)=>(S.scores[b.p]||0)-(S.scores[a.p]||0));return active.concat(gone).map((x,k)=>`<div class='srow'><span class='rk ${k===0&&!x.removed?'first':''}'>${fa(k+1)}</span><span class='nm2'>${esc(x.p)}${x.removed?\"<span class='removed-tag'>حذف‌شده</span>\":''}</span>${!x.removed&&pts&&pts[x.i]?`<span class='gain ${pts[x.i]<0?'neg':''}'>${pts[x.i]>0?'+':''}${fa(pts[x.i])}</span>`:''}<b>${fa(S.scores[x.p]||0)}</b></div>`).join('')}
 const when=t=>{const d=new Date(t);return d.toLocaleDateString('fa-IR')+' – '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})};
 
 const HOME={
@@ -517,14 +524,14 @@ ${S.cat==='custom'?`<p>موضوع‌هایی را که می‌خواهید رو�
 <p>بازی بعد از هر دور خودکار ذخیره می‌شود. حداکثر ۵ بازی نگه داشته می‌شود و بازی‌های قبلی در بخش «قبلی‌ها» هستند. عکس و لوگوی بعضی کلمه‌ها از اینترنت گرفته می‌شود.</p>`},
 scores:()=>{if(!S.cur)return `
 <h2 class='sec'>جدول امتیازها</h2><div class='card stage'>${tile('trophy','mu')}<p>هنوز بازی‌ای در جریان نیست. یک بازی جدید بسازید یا از بخش «قبلی‌ها» یک بازی را ادامه دهید.</p></div>`;
- const list=[...S.players].sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0));return `
+ return `
 <h2 class='sec'>جدول امتیازها<span class='count'>دور ${fa(S.cur.done)} از ${fa(S.cur.total)}</span></h2>
-<div class='card'>${list.map((p,i)=>`<div class='srow'><span class='rk ${i===0?'first':''}'>${fa(i+1)}</span><span class='nm2'>${esc(p)}</span><b>${fa(S.scores[p]||0)}</b></div>`).join('')}</div>`},
+<div class='card'>${scoreRows()}</div>`},
 saves:()=>{const a=loadSaves();return `
 <h2 class='sec'>بازی‌های قبلی<span class='count'>${fa(a.length)} از ۵</span></h2>`+(a.length?a.map(r=>{const L=leaders(r.players,r.scores);
  return `<div class='card sv'><div class='ttl2'>${r.finished?'بازی تمام‌شده':'بازی نیمه‌کاره'} · دور ${fa(r.done)} از ${fa(r.total)}</div>
 <div class='meta'>${when(r.updated)}</div>
-<div class='meta'>${r.players.map(esc).join('، ')}</div>
+<div class='meta'>${r.players.map(esc).join('، ')}${(r.eliminated||[]).length?' · حذف‌شده: '+r.eliminated.map(esc).join('، '):''}</div>
 ${(r.finished||r.done>0)?`<div class='meta'>${r.finished?'برنده':'پیشتاز'}: <b>${L.names.map(esc).join('، ')}</b> (${fa(L.m)} امتیاز)</div>`:''}
 <div class='row' style='margin-top:10px'>${r.finished?'':`<button class='btn sm' onclick='resume(${r.id})'>${ic('play',16)}ادامه‌ی بازی</button>`}<button class='btn sm alt' onclick='delSave(${r.id})'>${ic('trash',16)}حذف</button></div></div>`}).join(''):`<div class='card stage'>${tile('hist','mu')}<p>هنوز بازی ذخیره‌شده‌ای ندارید.</p></div>`)+`<p>وقتی ۵ بازی ذخیره شده باشد، با ساختن بازی جدید قدیمی‌ترین بازی پاک می‌شود.</p>`},
 rules:()=>`
@@ -621,7 +628,7 @@ result:()=>{const g=S.g,w=g.impWins,c=S.cur,fin=c.done>=c.total,L=leaders(S.play
 ${g.madman!==null&&g.madman!==undefined?`<p>دیوانه: <b>${P(g.madman)}</b> — ${g.madmanCaught?`<b style='color:var(--ok)'>برنده شد!</b>`:'برنده نشد.'}</p>`:''}
 ${g.impOutcomes?`<p>${g.impOutcomes.map(o=>`${P(o.id)}: ${o.wins?'برنده شد':'امتیاز نگرفت'}${o.caught?(o.guessed?'، حدس درست':'، حدس غلط'):'، کشف نشد'}`).join('<br>')}</p>`:''}${imgBox(g.cat.id,g.word)}</div>
 <div class='card'><h2 class='sec'>جدول امتیازها</h2>
-${S.players.map((p,i)=>i).sort((a,b)=>(S.scores[S.players[b]]||0)-(S.scores[S.players[a]]||0)).map((i,k)=>`<div class='srow'><span class='rk ${k===0?'first':''}'>${fa(k+1)}</span><span class='nm2'>${esc(S.players[i])}</span>${g.pts[i]?`<span class='gain ${g.pts[i]<0?'neg':''}'>${g.pts[i]>0?'+':''}${fa(g.pts[i])}</span>`:''}<b>${fa(S.scores[S.players[i]]||0)}</b></div>`).join('')}</div>
+${scoreRows(g.pts)}
 ${fin?`<div class='card stage'>${tile('trophy')}<div class='win'>پایان بازی!</div><p>برنده: <b style='color:var(--acx)'>${L.names.map(esc).join('، ')}</b> با ${fa(L.m)} امتیاز</p></div>
 <button class='btn big' onclick='goHome()'>بازگشت و ساخت بازی جدید</button>`
 :`<button class='btn big' onclick='nextRound()'>${ic('redo',20)}دور بعد</button>
