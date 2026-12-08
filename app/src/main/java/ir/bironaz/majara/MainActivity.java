@@ -37,6 +37,9 @@ public class MainActivity extends Activity {
         // Hide the WebView scroll indicators so they never appear over the launch splash.
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
+        // Disable browser-style long-press selection, text actions, and context menus.
+        web.setLongClickable(false);
+        web.setOnLongClickListener(v -> true);
         web.setBackgroundColor(0xFF0B1120);
         setContentView(web);
 
