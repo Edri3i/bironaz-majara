@@ -113,6 +113,11 @@ body.home .dock{display:block}
 .toast{position:fixed;bottom:calc(110px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:600;z-index:9}
 .ghost{background:none;border:0;color:var(--mu);font:inherit;cursor:pointer;text-decoration:underline;display:block;margin:14px auto 0}
 .set{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.set.outsider-setting{align-items:flex-start;flex-wrap:wrap}
+.set.outsider-setting .lb{flex:1 1 100%}
+.set.outsider-setting .st{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.set.outsider-setting .st button{width:auto;min-width:0;height:auto;min-height:44px;padding:8px 10px;white-space:normal;line-height:1.5;font:inherit}
+.set.outsider-setting .st button.on{background:var(--ac);color:var(--on);font-weight:800;border:1px solid var(--ac)}
 .set:last-of-type{border-bottom:0}
 .set .lb{flex:1;font-size:.9rem;line-height:1.6}
 .set .st{display:flex;align-items:center;gap:8px;flex:none}
@@ -464,7 +469,7 @@ ${CATS.map(c=>{const on=S.cat==='custom'?S.picks.includes(c.id):S.cat===c.id;ret
 ${S.cat==='custom'?`<p>موضوع‌هایی را که می‌خواهید روشن کنید. هر دور یکی از آن‌ها تصادفی می‌آید و دو دور پشت‌سرهم یک موضوع نمی‌آید.${S.picks.length===0?` <b style='color:var(--bad)'>هنوز موضوعی انتخاب نکرده‌اید.</b>`:''}</p>`:''}
 <h2 class='sec'>تنظیمات بازی</h2>
 <section class='card'>
-<div class='set'><span class='lb'>تعداد افراد خارج از ماجرا</span><span class='st'><button class='${S.cfg.outsiderMode==='single'?'on':''}' onclick="setOutsiderMode('single')">یک نفر</button><button class='${S.cfg.outsiderMode==='random2'?'on':''}' onclick="setOutsiderMode('random2')">شانسی: یک یا دو نفر</button></span></div>
+<div class='set outsider-setting'><span class='lb'>تعداد افراد خارج از ماجرا</span><span class='st'><button class='${S.cfg.outsiderMode==='single'?'on':''}' onclick="setOutsiderMode('single')">یک نفر</button><button class='${S.cfg.outsiderMode==='random2'?'on':''}' onclick="setOutsiderMode('random2')">شانسی: یک یا دو نفر</button></span></div>
 ${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(S.cfg[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
 <button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
 </section>
