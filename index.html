@@ -71,7 +71,7 @@ body.home .dock{display:block}
 .tile.mu{background:var(--card2);color:var(--acx)}
 .role{border-radius:28px;padding:28px 16px;text-align:center;margin:14px 0;border:1.5px solid}
 .role.in{background:rgba(52,211,153,.08);border-color:var(--ok)}
-.role.out{background:rgba(251,113,133,.08);border-color:var(--bad)}
+.role.out{background:rgba(251,113,133,.08);border-color:var(--bad)}.role.mad{background:rgba(167,139,250,.08);border-color:#a78bfa}
 .role{padding:16px 14px;margin:8px 0}
 .role .tile{width:52px;height:52px;border-radius:16px;margin:0 auto 6px}
 .role .tile svg{width:26px;height:26px}
@@ -285,15 +285,17 @@ const CFGROWS=[
 ['vWin','امتیاز رأی درست، وقتی جاسوس لو رفت ولی کلمه را درست حدس زد',0,5,1],
 ['vLose','امتیاز رأی درست، وقتی جاسوس لو رفت و حدسش غلط بود',0,5,1],
 ['doubleBonus','امتیاز اضافه برای شناسایی هر دو نفر',0,10,1],
-['secondWrong','جریمه‌ی رأی دوم اشتباه',-5,0,1]
+['secondWrong','جریمه‌ی رأی دوم اشتباه',-5,0,1],
+['madWin','امتیاز دیوانه در صورت برنده‌شدن',1,5,1]
 ];
-const CFGDEF={rounds:5,opts:6,timer:45,impWin:2,impLose:0,vEscape:1,vWin:1,vLose:2,outsiderMode:'single',doubleMode:'unknown',guessMode:'separate',doubleBonus:2,secondWrong:-1};
+const CFGDEF={rounds:5,opts:6,timer:45,impWin:2,impLose:0,vEscape:1,vWin:1,vLose:2,outsiderMode:'single',doubleMode:'unknown',guessMode:'separate',doubleBonus:2,secondWrong:-1,madmanEnabled:false,madWin:3};
 let CFGDRAFT=null;
 function openSettings(){CFGDRAFT=Object.assign({},S.cfg);go('settings')}
 function cfgStep(k,d){const r=CFGROWS.find(x=>x[0]===k);if(!r)return;const c=CFGDRAFT||Object.assign({},S.cfg);c[k]=Math.min(r[3],Math.max(r[2],c[k]+d*r[4]));CFGDRAFT=c;go('settings',true)}
 function setOutsiderMode(v){const c=CFGDRAFT||Object.assign({},S.cfg);c.outsiderMode=v;CFGDRAFT=c;go('settings',true)}
 function setGuessMode(v){const c=CFGDRAFT||Object.assign({},S.cfg);c.guessMode=v;CFGDRAFT=c;go('settings',true)}
 function setDoubleMode(v){const c=CFGDRAFT||Object.assign({},S.cfg);c.doubleMode=v;CFGDRAFT=c;go('settings',true)}
+function setMadmanEnabled(v){const c=CFGDRAFT||Object.assign({},S.cfg);c.madmanEnabled=!!v;CFGDRAFT=c;go('settings',true)}
 function saveSettings(){if(!CFGDRAFT)return;S.cfg=Object.assign({},CFGDEF,CFGDRAFT);saveCfg();CFGDRAFT=null;go('home');toast('تنظیمات ذخیره شد')}
 function cancelSettings(){CFGDRAFT=null;go('home')}
 function cfgReset(){CFGDRAFT=Object.assign({},CFGDEF);go('settings',true)}
@@ -302,12 +304,12 @@ function saveCfg(){try{localStorage.setItem('bm_cfg',JSON.stringify(S.cfg))}catc
 const rulesList=()=>{const c=S.cfg;return [
 'بازی چند دور دارد (تعداد دورها را قبل از شروع تنظیم می‌کنید) و در پایان، کسی که بیشترین مجموع امتیاز را دارد برنده است.',
 'موضوع هر دور تصادفی از میان موضوع‌های انتخابی شما می‌آید و دو دور پشت‌سرهم موضوع تکراری نمی‌شود.',
-'در هر دور، هر بازیکن به‌نوبت نقش مخفی‌اش را می‌بیند: کلمه‌ی سری یا «بیرون از ماجرا». در حالت شانسی ممکن است یک یا دو نفر بیرون از ماجرا باشند؛ در حالت هم‌تیمی، دو نفوذی هویت یکدیگر را می‌دانند. به بازیکنان داخل ماجرا چند کلمه‌ی کمکی برای شناختن کلمه، و برای بعضی کلمه‌ها یک عکس یا لوگو هم نشان داده می‌شود.',
+'در هر دور، هر بازیکن نقش مخفی‌اش را می‌بیند: کلمه‌ی سری، «بیرون از ماجرا» یا در صورت فعال‌بودن، نقش «دیوانه». دیوانه کلمه را می‌داند اما هدفش این است که بیشترین رأی را بگیرد؛ در این صورت برنده می‌شود. در حالت شانسی ممکن است یک یا دو نفر بیرون از ماجرا باشند و در حالت هم‌تیمی، دو نفوذی هویت یکدیگر را می‌دانند.',
 'به‌ترتیب، هر نفر از نفر بعدی یک سؤال درباره‌ی کلمه می‌پرسد، بدون اینکه خود کلمه را بگوید.',
 'در حالت عادی هر نفر به یک نفر رأی می‌دهد؛ در حالت شانسی یک یا دو نفر خارج از ماجرا هستند و هر بازیکن می‌تواند به یک یا دو نفر رأی بدهد.',
 'اگر جاسوس بیشترین رأی را بیاورد، فرصت دارد ظرف '+fa(c.timer)+' ثانیه کلمه را از بین '+fa(c.opts)+' گزینه‌ی نزدیک به هم حدس بزند. با تمام شدن زمان، گزینه‌ای که انتخاب کرده ثبت می‌شود و اگر چیزی انتخاب نکرده باشد حدسش غلط است.',
 'امتیاز جاسوس: '+fa(c.impWin)+' اگر لو نرود یا بعد از لو رفتن کلمه را درست حدس بزند؛ وگرنه '+fa(c.impLose)+'.',
-'امتیاز رأی درست: '+fa(c.vEscape)+' اگر فرد خارج از ماجرا کشف نشود؛ '+fa(c.vWin)+' اگر کشف شود و درست حدس بزند؛ '+fa(c.vLose)+' اگر کشف شود و غلط حدس بزند. در حالت شانسی، شناسایی هر دو نفر '+fa(c.doubleBonus)+' امتیاز اضافه و رأی دوم اشتباه '+fa(c.secondWrong)+' امتیاز دارد.'
+'امتیاز رأی درست: '+fa(c.vEscape)+' اگر نفوذی کشف نشود؛ '+fa(c.vWin)+' اگر کشف شود و درست حدس بزند؛ '+fa(c.vLose)+' اگر کشف شود و غلط حدس بزند. شناسایی هر دو نفوذی '+fa(c.doubleBonus)+' امتیاز اضافه و رأی دوم اشتباه '+fa(c.secondWrong)+' امتیاز دارد. دیوانه در صورت برنده‌شدن '+fa(c.madWin)+' امتیاز می‌گیرد.'
 ]};
 
 const $=s=>document.querySelector(s);
@@ -380,6 +382,7 @@ function pickCat(id){
 const poolOf=cat=>{const all=CATS.map(c=>c.id);const p=Array.isArray(cat)?cat:(cat==='random'||cat==='custom'?all:[cat]);const ok=p.filter(id=>all.includes(id));return ok.length?ok:all};
 function newGame(){
  if(S.roster.length<3||noTopic())return;
+ if(S.cfg.madmanEnabled&&S.cfg.outsiderMode==='random2'&&S.cfg.doubleMode==='team'&&S.roster.length<4)return toast('برای حالت دو نفوذی هم‌تیمی همراه با دیوانه حداقل ۴ بازیکن لازم است');
  S.players=[...S.roster];S.scores={};
  S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null};
  persist();startRound()}
@@ -391,9 +394,12 @@ function startRound(){
  const c=CATS.find(x=>x.id===id);
  const n=S.players.length;
  const grp=c.g[Math.random()*c.g.length|0];
- const impCount=S.cur.cfg.outsiderMode==='random2'?(S.cur.cfg.doubleMode==='team'?2:(Math.random()<0.5?1:2)):1;
+ let impCount=S.cur.cfg.outsiderMode==='random2'?(S.cur.cfg.doubleMode==='team'?2:(Math.random()<0.5?1:2)):1;
+ if(S.cur.cfg.madmanEnabled)impCount=Math.min(impCount,n-2);
  const imps=sh([...Array(n).keys()]).slice(0,impCount);
- S.g={cat:c,grp:grp,word:grp[Math.random()*grp.length|0],imp:imps[0],imps,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
+ const available=[...Array(n).keys()].filter(i=>!imps.includes(i));
+ const madman=S.cur.cfg.madmanEnabled&&available.length>1?sh(available)[0]:null;
+ S.g={cat:c,grp:grp,word:grp[Math.random()*grp.length|0],imp:imps[0],imps,madman,madmanCaught:false,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
  getImg(c.id,S.g.word);
  go('pass')}
 const pairs=()=>{const o=S.g.order,n=o.length;return o.map((a,k)=>[a,o[(k+1)%n]])};
@@ -411,14 +417,15 @@ function selectSingleVote(i){if(!Number.isInteger(i)||i<0||i>=S.players.length||
 function toggleVote(i){if(!Number.isInteger(i)||i<0||i>=S.players.length||i===S.g.vi)return;const a=[...(S.g.voteSel||[])],k=a.indexOf(i);if(k>=0)a.splice(k,1);else{if(a.length>=2)return toast('حداکثر دو رأی می‌توانی ثبت کنی');a.push(i)}S.g.voteSel=a;paintVoteSelection()}
 function castVote(){const a=[...(S.g.voteSel||[])],multi=S.cur.cfg.outsiderMode==='random2';if(!a.length)return toast('حداقل یک نفر را انتخاب کن');if(a.length>(multi?2:1)||a.some(i=>!Number.isInteger(i)||i<0||i>=S.players.length||i===S.g.vi)||new Set(a).size!==a.length)return toast('انتخاب رأی معتبر نیست');S.g.votes[S.g.vi]=a;S.g.voteSel=[];S.g.vi++;S.g.vi>=S.players.length?go('tally'):go('vpass')}
 function tallyInfo(){const n=S.players.length,c=Array(n).fill(0);S.g.votes.forEach(v=>(Array.isArray(v)?v:[v]).forEach(i=>{if(Number.isInteger(i))c[i]++}));
- const m=Math.max(...c),tops=c.map((x,i)=>x===m?i:-1).filter(i=>i>=0);
- if(S.cur.cfg.outsiderMode!=='random2')return{c,m,caught:tops.length===1&&tops[0]===S.g.imp,caughtImps:tops.length===1&&tops[0]===S.g.imp?[S.g.imp]:[]};
- const outsiders=S.g.imps||[S.g.imp],innocentMax=Math.max(0,...c.filter((_,i)=>!outsiders.includes(i)));
+ const m=Math.max(...c),tops=c.map((x,i)=>x===m?i:-1).filter(i=>i>=0),outsiders=S.g.imps||[S.g.imp],mad=S.g.madman;
+ if(S.cur.cfg.outsiderMode!=='random2')return{c,m,caught:tops.length===1&&tops[0]===S.g.imp,caughtImps:tops.length===1&&tops[0]===S.g.imp?[S.g.imp]:[],madmanCaught:mad!==null&&mad!==undefined&&tops.length===1&&tops[0]===mad};
+ const innocentMax=Math.max(0,...c.filter((_,i)=>!outsiders.includes(i)));
  const caughtImps=outsiders.filter(i=>c[i]>innocentMax);
- return{c,m,caught:caughtImps.length===outsiders.length,caughtImps};}
+ const madmanMax=Math.max(0,...c.filter((_,i)=>!outsiders.includes(i)&&i!==mad));
+ return{c,m,caught:caughtImps.length===outsiders.length,caughtImps,madmanCaught:mad!==null&&mad!==undefined&&c[mad]>madmanMax};}
 /* گزینه‌ها: کلمه‌ی درست + کلمه‌های نزدیک از همان زیرگروه (تعداد کل طبق تنظیمات) */
 function makeGuessOptions(){const g=S.g,k=S.cur.cfg.opts-1;let pool=sh(g.grp.filter(x=>x!==g.word));if(pool.length<k){const extra=sh(g.cat.g.flat().filter(x=>x!==g.word&&!pool.includes(x)));pool=pool.concat(extra)}g.opts=sh([g.word,...pool.slice(0,k)])}
-function afterReveal(){const t=tallyInfo(),g=S.g;
+function afterReveal(){const t=tallyInfo(),g=S.g;g.madmanCaught=!!t.madmanCaught;
  if(S.cur.cfg.outsiderMode==='random2'){
   g.caughtImps=t.caughtImps;g.impOutcomes=(g.imps||[g.imp]).map(i=>({id:i,caught:t.caughtImps.includes(i),guessed:false,wins:!t.caughtImps.includes(i)}));
   if(g.caughtImps.length>0){makeGuessOptions();g.jointAnswers=[];g.jointStep=0;g.timeout=false;go(g.caughtImps.length===2&&S.cur.cfg.guessMode==='shared'?'sharedGuess':'jointGuess')}
@@ -433,6 +440,7 @@ function finishJointGuess(){const g=S.g,answers=g.jointAnswers||[];g.impOutcomes
 function finishSharedGuess(){const g=S.g,correct=S.sel!==null&&g.opts[S.sel]===g.word;g.impOutcomes=g.imps.map(id=>{const caught=g.caughtImps.includes(id);return{id,caught,guessed:caught&&correct,wins:caught?correct:true}});finishMulti()}
 function finishMulti(){const g=S.g;g.impOutcomes=g.impOutcomes||g.imps.map(id=>({id,caught:false,guessed:false,wins:true}));g.impWins=g.impOutcomes.some(x=>x.wins);g.guessed=g.impOutcomes.some(x=>x.guessed);g.pts=S.players.map((p,i)=>{
   const own=g.impOutcomes.find(x=>x.id===i);if(own)return own.wins?S.cur.cfg.impWin:S.cur.cfg.impLose;
+  if(i===g.madman)return g.madmanCaught?S.cur.cfg.madWin:0;
   const votes=g.votes[i]||[],correct=votes.filter(v=>(g.imps||[g.imp]).includes(v));let pts=0;
   correct.forEach(v=>{const o=g.impOutcomes.find(x=>x.id===v);pts+=!o.caught?S.cur.cfg.vEscape:(o.guessed?S.cur.cfg.vWin:S.cur.cfg.vLose)});
   if((g.imps||[g.imp]).length===2&&correct.length===2)pts+=S.cur.cfg.doubleBonus;
@@ -446,12 +454,13 @@ function finishMulti(){const g=S.g;g.impOutcomes=g.impOutcomes||g.imps.map(id=>(
 function finish(impWins,guessed){clearTimer();const g=S.g,c=S.cur.cfg;g.impWins=impWins;g.guessed=guessed;
  g.pts=S.players.map((p,i)=>{
   if(i===g.imp)return impWins?c.impWin:c.impLose;
+  if(i===g.madman)return g.madmanCaught?c.madWin:0;
   const v=g.votes[i];if((Array.isArray(v)?v:[v]).includes(g.imp))return !guessed?c.vEscape:(impWins?c.vWin:c.vLose);
   return 0});
  S.players.forEach((p,i)=>{S.scores[p]=(S.scores[p]||0)+g.pts[i]});
  S.cur.done++;persist();go('result')}
 function share(){const g=S.g;
- const t=['بیرون از ماجرا','کلمه: '+g.word+' ('+g.cat.n+')','بیرون از ماجرا: '+(g.imps||[g.imp]).map(i=>S.players[i]).join(' و '),'نتیجه: '+(g.impWins?'حداقل یک نفر از بیرون ماجرا برنده شد!':'گروه برنده شد!')].join(String.fromCharCode(10));
+ const t=['بیرون از ماجرا','کلمه: '+g.word+' ('+g.cat.n+')','بیرون از ماجرا: '+(g.imps||[g.imp]).map(i=>S.players[i]).join(' و '),g.madman!==null&&g.madman!==undefined?'دیوانه: '+S.players[g.madman]+' ('+(g.madmanCaught?'برنده شد':'برنده نشد')+')':'','نتیجه: '+(g.impWins?'حداقل یک نفر از بیرون ماجرا برنده شد!':'گروه برنده شد!')].filter(Boolean).join(String.fromCharCode(10));
  if(navigator.share)navigator.share({text:t}).catch(()=>{});
  else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('نتیجه کپی شد'),()=>toast('کپی نشد'));
  else toast('اشتراک‌گذاری پشتیبانی نمی‌شود')}
@@ -506,11 +515,12 @@ settings:()=>{const c=CFGDRAFT||S.cfg;return `
 <div class='settings-head'><h2 class='sec'>تنظیمات بازی</h2><span class='pill'>قابل تغییر</span></div>
 <section class='card'>
 <div class='set outsider-setting'><span class='lb'>تعداد افراد خارج از ماجرا</span><span class='st choice-grid'><button class='${c.outsiderMode==='single'?'on':''}' onclick="setOutsiderMode('single')">همیشه یک نفر</button><button class='${c.outsiderMode==='random2'?'on':''}' onclick="setOutsiderMode('random2')">شانسی: یک یا دو نفر</button></span></div>
+<div class='set outsider-setting'><span class='lb'>نقش دیوانه</span><span class='st choice-grid'><button class='${!c.madmanEnabled?'on':''}' onclick='setMadmanEnabled(false)'>خاموش</button><button class='${c.madmanEnabled?'on':''}' onclick='setMadmanEnabled(true)'>روشن</button></span></div><p>دیوانه کلمه‌ی اصلی را می‌بیند و هدفش این است که بیشترین رأی را بگیرد. در صورت برنده‌شدن ${fa(c.madWin)} امتیاز می‌گیرد.</p>
 ${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'>رابطه‌ی دو نفوذی</span><span class='st choice-grid'><button class='${c.doubleMode!=='team'?'on':''}' onclick="setDoubleMode('unknown')">ناشناس؛ هویت هم را نمی‌دانند</button><button class='${c.doubleMode==='team'?'on':''}' onclick="setDoubleMode('team')">هم‌تیمی؛ هویت هم را می‌دانند</button></span></div><p>${c.doubleMode==='team'?'در این حالت همیشه دو نفر خارج از ماجرا انتخاب می‌شوند و هرکدام نام هم‌تیمی خود را فقط در صفحه‌ی نقش خودش می‌بینند.':'در حالت ناشناس، اگر دو نفر خارج از ماجرا انتخاب شوند، از وجود یکدیگر باخبرند اما هویت هم را نمی‌دانند.'}</p>`:''}
 ${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'>روش حدس کلمه در صورت وجود دو نفر خارج از ماجرا</span><span class='st choice-grid'><button class='${c.guessMode!=='shared'?'on':''}' onclick="setGuessMode('separate')">هر نفر جداگانه حدس بزند</button><button class='${c.guessMode==='shared'?'on':''}' onclick="setGuessMode('shared')">هر دو یک کلمه مشترک انتخاب کنند</button></span></div><p>در حالت جداگانه، هر فرد کشف‌شده به‌نوبت و محرمانه حدس می‌زند. در حالت مشترک، هر دو با هم فقط یک پاسخ ثبت می‌کنند.</p>`:''}
 ${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(c[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
 <button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
-<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.49</b></p>
+<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.50</b></p>
 <div class='settings-actions'><button class='btn alt' onclick='cancelSettings()'>برگشت</button><button class='btn' onclick='saveSettings()'>${ic('save',18)}ذخیره تنظیمات</button></div>
 </section>`},
 
@@ -521,12 +531,13 @@ pass:()=>{const g=S.g;return `${prog(g.ri,S.players.length)}
 <p>فقط ${P(g.ri)} حق دیدن صفحه‌ی بعد را دارد. بقیه چشم‌هایشان را ببندند!</p>
 <button class='btn big' onclick='goRole()'>آماده‌ام، نقشم را نشان بده</button></div>`},
 
-role:()=>{const g=S.g,out=(g.imps||[g.imp]).includes(g.ri);return `${prog(g.ri+1,S.players.length)}
+role:()=>{const g=S.g,out=(g.imps||[g.imp]).includes(g.ri),mad=g.madman===g.ri;return `${prog(g.ri+1,S.players.length)}
 <p style='text-align:center;margin:0'>${P(g.ri)}</p>
 ${out?`<div class='role out'>${tile('eyeoff','bad')}<h1>تو بیرون از ماجرایی!</h1>
 ${S.cur.cfg.doubleMode==='team'&&g.imps.length===2?`<p>هم‌تیمی تو: <b>${esc(S.players[g.imps.find(i=>i!==g.ri)])}</b></p><p>با هم همکاری کنید؛ هویت شما برای بقیه مخفی است.</p>`:''}
 <p>کلمه را نمی‌دانی. فقط دسته‌بندی را می‌دانی:</p><span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span>
 <p>وانمود کن می‌دانی و قبل از لو رفتن حدس بزن!</p></div>`
+:mad?`<div class='role mad'>${tile('laugh','mu')}<h1>تو دیوانه‌ای!</h1><p>کلمه‌ی مخفی را می‌دانی، اما هدفت این است که بقیه به تو رأی بدهند.</p><div class='word'>${esc(g.word)}</div>${imgBox(g.cat.id,g.word)}${hintBox(g.cat.id,g.word)}<p>اگر در رأی‌گیری بیشترین رأی معتبر را بگیری، برنده می‌شوی.</p><span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span></div>`
 :`<div class='role in'>${tile('shield','ok')}<h1>تو داخل ماجرایی</h1>
 <p>کلمه‌ی مخفی:</p><div class='word'>${esc(g.word)}</div>${imgBox(g.cat.id,g.word)}${hintBox(g.cat.id,g.word)}<span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span></div>`}
 <button class='btn big' onclick='nextRole()'>فهمیدم، مخفی کن</button>`},
@@ -554,11 +565,13 @@ ${S.players.map((p,i)=>i===g.vi?'':`<button class='opt vote ${(g.voteSel||[]).in
 tally:()=>{const t=tallyInfo();
  return `<div class='card'><h2 class='sec'>نتیجه‌ی رأی‌گیری</h2>
 ${S.players.map((p,i)=>({p,i,c:t.c[i]})).sort((a,b)=>b.c-a.c).map(x=>`<div class='tally'><span class='nm'>${esc(x.p)}</span><div class='tr'><i style='width:${x.c/Math.max(1,t.m)*100}%'></i></div><b>${fa(x.c)}</b></div>`).join('')}
-<button class='btn big' onclick='goReveal()'>${ic('search',20)}جاسوس را افشا کن</button></div>`},
+${S.g.madman!==null&&S.g.madman!==undefined?`<p>رأی دیوانه: ${t.madmanCaught?'دیوانه بیشترین رأی را گرفت!':'دیوانه بیشترین رأی را نگرفت.'}</p>`:''}
+<button class='btn big' onclick='goReveal()'>${ic('search',20)}نتیجه را ببین</button></div>`},
 
 reveal:()=>{const g=S.g,t=tallyInfo(),multi=S.cur.cfg.outsiderMode==='random2';return `<div class='card stage'>${tile('search')}
 <p>${multi?'افراد خارج از ماجرا:':'بیرون از ماجرا کسی بود که…'}</p><div class='word'>${(g.imps||[g.imp]).map(i=>P(i)).join(' و ')}</div>
 <p>${multi?`${t.caughtImps.length} نفر از ${(g.imps||[g.imp]).length} نفر درست شناسایی شدند.`:t.caught?'گروه او را درست پیدا کرد! ولی هنوز یک فرصت دارد…':'بیشترین رأی به او نرسید و از دست گروه در رفت!'}</p>
+${g.madman!==null&&g.madman!==undefined?`<p>دیوانه: <b>${P(g.madman)}</b> — ${t.madmanCaught?'رأی لازم را گرفت و برنده شد.':'برنده نشد.'}</p>`:''}
 <button class='btn big' onclick='afterReveal()'>ادامه</button></div>`},
 
 sharedGuess:()=>{const g=S.g,tt=S.cur.cfg.timer||45;return `<div class='card'>${tile('users','mu')}<h2 class='sec' style='justify-content:center;text-align:center'>حدس مشترک دو نفر</h2><p style='text-align:center'>${g.caughtImps.map(i=>P(i)).join(' و ')} با هم فقط یک کلمه انتخاب کنند. این پاسخ برای هر دو ثبت می‌شود.</p><div class='tmr'><b id='tmv'>${fa(tt)}</b> <span>ثانیه</span><div class='bar'><i id='tmb' style='width:100%'></i></div></div>${g.opts.map((o,i)=>`<button class='opt' data-i='${i}' onclick='sel(${i})'>${esc(o)}</button>`).join('')}<button class='btn big' id='ok' disabled onclick='finishSharedGuess()'>ثبت پاسخ مشترک</button></div>`},
@@ -581,6 +594,7 @@ result:()=>{const g=S.g,w=g.impWins,c=S.cur,fin=c.done>=c.total,L=leaders(S.play
 <div class='win' style='color:${w?'var(--bad)':'var(--ok)'}'>${w?'جاسوس برنده شد!':'گروه برنده شد!'}</div>
 <p>${g.guessed?(g.timeout?(w?'زمان جاسوس تمام شد، ولی گزینه‌ی انتخاب‌شده‌اش درست بود.':'زمان جاسوس تمام شد و حدسش درست نبود.'):(w?'جاسوس لو رفت ولی کلمه را درست حدس زد.':'جاسوس لو رفت و کلمه را اشتباه حدس زد.')):'جاسوس از لو رفتن جان سالم به در برد.'}</p>
 <p>کلمه: <b style='color:var(--acx)'>${esc(g.word)}</b> · ${g.cat.n}<br>بیرون از ماجرا: <b>${(g.imps||[g.imp]).map(i=>P(i)).join(' و ')}</b></p>
+${g.madman!==null&&g.madman!==undefined?`<p>دیوانه: <b>${P(g.madman)}</b> — ${g.madmanCaught?`<b style='color:var(--ok)'>برنده شد!</b>`:'برنده نشد.'}</p>`:''}
 ${g.impOutcomes?`<p>${g.impOutcomes.map(o=>`${P(o.id)}: ${o.wins?'برنده شد':'امتیاز نگرفت'}${o.caught?(o.guessed?'، حدس درست':'، حدس غلط'):'، کشف نشد'}`).join('<br>')}</p>`:''}${imgBox(g.cat.id,g.word)}</div>
 <div class='card'><h2 class='sec'>جدول امتیازها</h2>
 ${S.players.map((p,i)=>i).sort((a,b)=>(S.scores[S.players[b]]||0)-(S.scores[S.players[a]]||0)).map((i,k)=>`<div class='srow'><span class='rk ${k===0?'first':''}'>${fa(k+1)}</span><span class='nm2'>${esc(S.players[i])}</span>${g.pts[i]?`<span class='gain ${g.pts[i]<0?'neg':''}'>${g.pts[i]>0?'+':''}${fa(g.pts[i])}</span>`:''}<b>${fa(S.scores[S.players[i]]||0)}</b></div>`).join('')}</div>
