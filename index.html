@@ -493,7 +493,7 @@ function voidCurrentRound(message){
 
 const prog=(a,b)=>`<div class='bar'><i style='width:${a/b*100}%'></i></div>`;
 const leaders=(players,scores)=>{const m=Math.max(...players.map(p=>scores[p]||0));return{m,names:players.filter(p=>(scores[p]||0)===m)}};
-function scoreRows(pts){const active=S.players.map((p,i)=>({p,i,removed:false})).sort((a,b)=>(S.scores[b.p]||0)-(S.scores[a.p]||0));const gone=(S.eliminated||[]).map(p=>({p,removed:true})).sort((a,b)=>(S.scores[b.p]||0)-(S.scores[a.p]||0));return active.concat(gone).map((x,k)=>`<div class='srow'><span class='rk ${k===0&&!x.removed?'first':''}'>${fa(k+1)}</span><span class='nm2'>${esc(x.p)}${x.removed?\"<span class='removed-tag'>حذف‌شده</span>\":''}</span>${!x.removed&&pts&&pts[x.i]?`<span class='gain ${pts[x.i]<0?'neg':''}'>${pts[x.i]>0?'+':''}${fa(pts[x.i])}</span>`:''}<b>${fa(S.scores[x.p]||0)}</b></div>`).join('')}
+function scoreRows(pts){const active=S.players.map((p,i)=>({p,i,removed:false})).sort((a,b)=>(S.scores[b.p]||0)-(S.scores[a.p]||0));const gone=(S.eliminated||[]).map(p=>({p,removed:true})).sort((a,b)=>(S.scores[b.p]||0)-(S.scores[a.p]||0));return active.concat(gone).map((x,k)=>`<div class='srow'><span class='rk ${k===0&&!x.removed?'first':''}'>${fa(k+1)}</span><span class='nm2'>${esc(x.p)}${x.removed?"<span class='removed-tag'>حذف‌شده</span>":''}</span>${!x.removed&&pts&&pts[x.i]?`<span class='gain ${pts[x.i]<0?'neg':''}'>${pts[x.i]>0?'+':''}${fa(pts[x.i])}</span>`:''}<b>${fa(S.scores[x.p]||0)}</b></div>`).join('')}
 const when=t=>{const d=new Date(t);return d.toLocaleDateString('fa-IR')+' – '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})};
 
 const HOME={
