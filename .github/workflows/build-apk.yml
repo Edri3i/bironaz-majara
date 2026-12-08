@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/random-double-outsiders]
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Publish release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
