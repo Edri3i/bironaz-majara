@@ -323,7 +323,7 @@ function loadPicks(){try{const a=JSON.parse(localStorage.getItem('bm_picks')||'[
 function savePicks(){try{localStorage.setItem('bm_picks',JSON.stringify(S.picks))}catch(e){}}
 /* S.roster = فهرست بازیکنان صفحه‌ی اصلی؛ S.players و S.scores = بازیِ در حال اجرا
    S.cat = 'random' (همه) | 'custom' (انتخاب دلخواه از S.picks) | شناسه‌ی یک دسته */
-const S={screen:'home',tab:'game',view:'',roster:load().slice(0,8),players:[],cat:'random',picks:loadPicks(),scores:{},cfg:loadCfg(),cur:null,g:null,sel:null};
+const S={screen:'home',tab:'game',view:'',roster:load().slice(0,8),players:[],cat:'random',picks:loadPicks(),scores:{},cfg:loadCfg(),cur:null,g:null,sel:null,hostPinDraft:''};
 let TM=null;
 const P=i=>esc(S.players[i]);
 const NAV=[['game','home','بازی'],['scores','chart','امتیازها'],['saves','hist','قبلی‌ها'],['rules','book','قوانین']];
@@ -383,12 +383,13 @@ function pickCat(id){
 const poolOf=cat=>{const all=CATS.map(c=>c.id);const p=Array.isArray(cat)?cat:(cat==='random'||cat==='custom'?all:[cat]);const ok=p.filter(id=>all.includes(id));return ok.length?ok:all};
 function newGame(){
  if(S.roster.length<3||noTopic())return;
- const hostPin=prompt('گرداننده، یک رمز دو رقمی برای لغو دور و حذف بازیکن تعیین کن:');
- if(!/^\d{2}$/.test(hostPin||''))return toast('شروع بازی لغو شد؛ رمز باید دقیقاً دو رقم باشد');
+ const hostPin=String(S.hostPinDraft||'').replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+ if(!/^\d{2}$/.test(hostPin)){ $('#hostPin')?.focus(); return toast('ابتدا رمز گرداننده را دقیقاً با دو رقم وارد کنید'); }
+ S.hostPinDraft=hostPin;
  if(S.cfg.madmanEnabled&&S.cfg.outsiderMode==='random2'&&S.cfg.doubleMode==='team'&&S.roster.length<4)return toast('برای حالت دو نفوذی هم‌تیمی همراه با دیوانه حداقل ۴ بازیکن لازم است');
  S.players=[...S.roster];S.scores={};
  S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null,hostPin};
- persist();startRound()}
+ S.hostPinDraft=''; persist();startRound()}
 /* موضوع هر دور از میان موضوع‌های مجاز؛ در صورت امکان هیچ‌وقت دو بار پشت‌سرهم تکراری نیست */
 function startRound(){
  const pool=poolOf(S.cur.cat);
@@ -515,6 +516,11 @@ game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:S.cat==='custom
 <div class='row'><input id='nm' maxlength='14' placeholder='نام بازیکن…' autocomplete='off' onkeydown='if(event.key===String.fromCharCode(69)+String.fromCharCode(110)+String.fromCharCode(116)+String.fromCharCode(101)+String.fromCharCode(114))add()'><button class='btn sq' onclick='add()' aria-label='افزودن'>${ic('plus',24)}</button></div>
 <div class='chips'>${S.roster.map((p,i)=>`<span class='chip'>${esc(p)}<button aria-label='حذف' onclick='rm(${i})'>${ic('x',14)}</button></span>`).join('')}</div>
 </section>
+<h2 class='sec'>رمز گرداننده</h2>
+<section class='card'>
+<p>قبل از شروع بازی، یک رمز دو رقمی وارد کنید. برای لغو دور یا حذف بازیکن در حین بازی لازم است.</p>
+<input id='hostPin' type='tel' inputmode='numeric' maxlength='2' autocomplete='off' placeholder='مثلاً ۴۲' value='${esc(S.hostPinDraft||'')}' style='width:100%;text-align:center;direction:ltr;font-size:1.4rem;letter-spacing:.35em' oninput="S.hostPinDraft=this.value.replace(/[^0-9۰-۹٠-٩]/g,'').slice(0,2);this.value=S.hostPinDraft">
+</section>
 <h2 class='sec'>دسته‌بندی</h2>
 <div class='cats'>
 <button class='cat ${S.cat==='random'?'on':''}' data-c='random' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic('shuf',24)}</span>تصادفی (همه)</button>
@@ -553,7 +559,7 @@ ${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'
 ${c.outsiderMode==='random2'?`<div class='set outsider-setting'><span class='lb'>روش حدس کلمه در صورت وجود دو نفر خارج از ماجرا</span><span class='st choice-grid'><button class='${c.guessMode!=='shared'?'on':''}' onclick="setGuessMode('separate')">هر نفر جداگانه حدس بزند</button><button class='${c.guessMode==='shared'?'on':''}' onclick="setGuessMode('shared')">هر دو یک کلمه مشترک انتخاب کنند</button></span></div><p>در حالت جداگانه، هر فرد کشف‌شده به‌نوبت و محرمانه حدس می‌زند. در حالت مشترک، هر دو با هم فقط یک پاسخ ثبت می‌کنند.</p>`:''}
 ${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='st'><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,-1)' aria-label='کم'>${ic('minus',18)}</button><b>${fa(c[r[0]])}</b><button data-k='${r[0]}' onclick='cfgStep(this.dataset.k,1)' aria-label='زیاد'>${ic('plus',18)}</button></span></div>`).join('')}
 <button class='ghost' onclick='cfgReset()'>بازگشت به تنظیمات پیش‌فرض</button>
-<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.51</b></p>
+<p style='text-align:center;opacity:.7;margin-top:18px'>نسخه برنامه: <b>1.0.52</b></p>
 <div class='settings-actions'><button class='btn alt' onclick='cancelSettings()'>برگشت</button><button class='btn' onclick='saveSettings()'>${ic('save',18)}ذخیره تنظیمات</button></div>
 </section>`},
 
