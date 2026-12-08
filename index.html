@@ -337,7 +337,7 @@ function persist(){const c=S.cur;if(!c)return;
  const a=loadSaves().filter(x=>x.id!==c.id);a.unshift(rec);a.sort((x,y)=>y.updated-x.updated);writeSaves(a.slice(0,5))}
 function resume(id){const r=loadSaves().find(x=>x.id===id);if(!r||r.finished)return;
  S.players=[...r.players];S.scores=Object.assign({},r.scores);
- S.cur={id:r.id,total:r.total,done:r.done,cfg:Object.assign({},CFGDEF,r.cfg),cat:r.cat,last:r.last||null,hostPin:r.hostPin||null};if(!S.cur.hostPin){const pin=prompt('برای این بازی ذخیره‌شده یک رمز دو رقمی برای گرداننده تعیین کن:');if(!/^\\d{2}$/.test(pin||''))return toast('رمز باید دقیقاً دو رقم باشد');S.cur.hostPin=pin}startRound()}
+ S.cur={id:r.id,total:r.total,done:r.done,cfg:Object.assign({},CFGDEF,r.cfg),cat:r.cat,last:r.last||null,hostPin:r.hostPin||null};if(!S.cur.hostPin){const pin=prompt('برای این بازی ذخیره‌شده یک رمز دو رقمی برای گرداننده تعیین کن:');if(!/^\d{2}$/.test(pin||''))return toast('رمز باید دقیقاً دو رقم باشد');S.cur.hostPin=pin}startRound()}
 function delSave(id){const a=loadSaves(),next=a.filter(x=>String(x.id)!==String(id));if(next.length===a.length)return toast('این بازی در فهرست پیدا نشد');if(!writeSaves(next))return toast('حذف بازی انجام نشد؛ حافظه‌ی گوشی در دسترس نیست');go('home',true);toast('بازی با موفقیت حذف شد')}
 function saveExit(){persist();S.tab='saves';go('home');toast('بازی ذخیره شد')}
 
@@ -384,7 +384,7 @@ const poolOf=cat=>{const all=CATS.map(c=>c.id);const p=Array.isArray(cat)?cat:(c
 function newGame(){
  if(S.roster.length<3||noTopic())return;
  const hostPin=prompt('گرداننده، یک رمز دو رقمی برای لغو دور و حذف بازیکن تعیین کن:');
- if(!/^\\d{2}$/.test(hostPin||''))return toast('شروع بازی لغو شد؛ رمز باید دقیقاً دو رقم باشد');
+ if(!/^\d{2}$/.test(hostPin||''))return toast('شروع بازی لغو شد؛ رمز باید دقیقاً دو رقم باشد');
  if(S.cfg.madmanEnabled&&S.cfg.outsiderMode==='random2'&&S.cfg.doubleMode==='team'&&S.roster.length<4)return toast('برای حالت دو نفوذی هم‌تیمی همراه با دیوانه حداقل ۴ بازیکن لازم است');
  S.players=[...S.roster];S.scores={};
  S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null,hostPin};
@@ -473,16 +473,22 @@ function hostActions(){
  const pin=prompt('رمز دو رقمی گرداننده را وارد کن:');
  if(pin===null)return;
  if(pin!==S.cur.hostPin)return toast('رمز گرداننده اشتباه است');
- const action=prompt('۱ = لغو این دور بدون امتیاز\n۲ = حذف بازیکن از بازی');
+ const action=prompt('1 = لغو این دور بدون امتیاز\n2 = حذف یک یا چند بازیکن');
  if(action==='1'){if(confirm('این دور لغو شود؟ هیچ امتیازی ثبت نمی‌شود.'))voidCurrentRound('دور جاری لغو شد؛ امتیازی ثبت نشد.');return}
- if(action==='2'){const list=S.players.map((p,i)=>(i+1)+'. '+p).join('\n');const raw=prompt('شماره بازیکنی که باید حذف شود:\n'+list);if(raw===null)return;const idx=Number(raw)-1;
-  if(!Number.isInteger(idx)||idx<0||idx>=S.players.length)return toast('شماره بازیکن معتبر نیست');
+ if(action==='2'){
+  const list=S.players.map((p,i)=>(i+1)+'. '+p).join('\n');
+  const raw=prompt('شماره بازیکن یا بازیکنان را با ویرگول جدا کن (مثلاً 2,4):\n'+list);
+  if(raw===null)return;
+  const ids=raw.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).split(/[،,]/).map(x=>Number(x.trim())-1);
+  if(!ids.length||ids.some(i=>!Number.isInteger(i)||i<0||i>=S.players.length)||new Set(ids).size!==ids.length)return toast('شماره بازیکنان معتبر نیست');
   const min=S.cur.cfg.madmanEnabled&&S.cur.cfg.outsiderMode==='random2'&&S.cur.cfg.doubleMode==='team'?4:3;
-  if(S.players.length-1<min)return toast('با این حذف، تعداد بازیکنان از حداقل مجاز کمتر می‌شود');
-  if(!confirm('بازیکن «'+S.players[idx]+'» حذف شود؟ دور جاری هم بدون امتیاز لغو می‌شود.'))return;
-  const removed=S.players.splice(idx,1)[0];delete S.scores[removed];S.cur.done++;
-  if(S.cur.done>=S.cur.total){persist();go('home');toast(removed+' حذف شد؛ بازی به پایان رسید و دور لغو شد')}
-  else{persist();startRound();toast(removed+' حذف شد؛ دور جاری لغو شد و بازی ادامه دارد')}
+  if(S.players.length-ids.length<min)return toast('با این حذف، تعداد بازیکنان از حداقل مجاز کمتر می‌شود');
+  const names=ids.map(i=>S.players[i]);
+  if(!confirm('این بازیکنان حذف شوند؟\n'+names.join('، ')+'\nدور جاری هم بدون امتیاز لغو می‌شود.'))return;
+  ids.sort((a,b)=>b-a).forEach(i=>{const removed=S.players.splice(i,1)[0];delete S.scores[removed]});
+  S.cur.done++;
+  if(S.cur.done>=S.cur.total){persist();go('home');toast(names.join('، ')+' حذف شدند؛ بازی به پایان رسید')}
+  else{persist();startRound();toast(names.join('، ')+' حذف شدند؛ دور جاری لغو شد و بازی ادامه دارد')}
   return;
  }
  toast('عملیات نامعتبر است')
