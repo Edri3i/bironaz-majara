@@ -555,8 +555,8 @@ const HOME={
 game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:S.cat==='custom'?{n:'انتخابی ('+fa(S.picks.length)+')',i:'check'}:CATS.find(x=>x.id===S.cat);return `
 <h2 class='sec'>آماده‌ی بازی؟</h2>
 <div class='stats'>
-<div class='stat y'><div><span class='lbl'>بازیکنان</span><small>حداقل ۳ نفر</small></div><div class='r2'><span class='num'>${fa(S.roster.length)}</span><span class='badge'>${ic('arrow',22)}</span></div></div>
-<div class='stat'><div><span class='lbl'>دسته‌بندی</span><small>انتخاب‌شده</small></div><div class='r2'><span class='val'>${cur.n}</span><span class='catic'>${ic(cur.i,22)}</span><button class='home-settings' onclick='openSettings()' aria-label='تنظیمات بازی' title='تنظیمات بازی'>${ic('settings',26)}</button></div></div>
+<div class='stat y'><div><span class='lbl'>بازیکنان</span><small>حداقل ۳ نفر</small></div><div class='r2'><span class='num'>${fa(S.roster.length)}</span><span class='badge'>${ic('arrow',22)}</span><button class='home-settings' onclick='openSettings()' aria-label='تنظیمات بازی' title='تنظیمات بازی'>${ic('settings',26)}</button></div></div>
+<div class='stat'><div><span class='lbl'>دسته‌بندی</span><small>انتخاب‌شده</small></div><div class='r2'><span class='val'>${cur.n}</span><span class='catic'>${ic(cur.i,22)}</span></div></div>
 </div>
 <h2 class='sec'>بازیکنان<span class='count'>${fa(S.roster.length)} از ۸</span></h2>
 <section class='card'>
