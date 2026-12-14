@@ -500,8 +500,8 @@ function goVpass(){go('vpass')}
 function goVsel(){go('vsel')}
 function goReveal(){go('reveal')}
 function goHome(){go('home')}
-function rolePlayerIndex(){return S.players.indexOf(S.g?.roleCurrent)}
-function nextRole(){const g=S.g;if(!g)return;const current=g.roleCurrent;if(current&&!g.roleSeen.includes(current))g.roleSeen.push(current);const next=S.players.find(p=>!g.roleSeen.includes(p));g.ri=g.roleSeen.length;if(!next)go('ask');else{g.roleCurrent=next;go('pass')}}
+function rolePlayerIndex(){const g=S.g;if(!g)return -1;const i=S.players.indexOf(g.roleCurrent);return i>=0?i:(Number.isInteger(g.ri)&&g.ri<S.players.length?g.ri:-1)}
+function nextRole(){const g=S.g;if(!g)return;g.roleSeen=Array.isArray(g.roleSeen)?g.roleSeen:[];const current=g.roleCurrent||S.players[g.ri];if(current&&!g.roleSeen.includes(current))g.roleSeen.push(current);const next=S.players.find(p=>!g.roleSeen.includes(p));g.ri=g.roleSeen.length;if(!next)go('ask');else{g.roleCurrent=next;go('pass')}}
 function nextQ(){S.g.qi++;go('ask')}
 function newRound(){S.g.order=sh(S.g.order);S.g.qi=0;go('ask')}
 function paintVoteSelection(){const a=S.g.voteSel||[];document.querySelectorAll('.opt.vote').forEach(b=>b.classList.toggle('on',a.includes(Number(b.dataset.i))));const ok=$('#ok');if(ok)ok.disabled=a.length===0}
@@ -571,6 +571,8 @@ function choosePlayersToRemove(){const rows=S.players.map((p,i)=>"<label class='
 function reviewPlayersToRemove(){const els=[...document.querySelectorAll('#hostModal input[type=checkbox]:checked')];HOST_REMOVE_IDS=els.map(e=>Number(e.value));if(!HOST_REMOVE_IDS.length)return toast('حداقل یک بازیکن را انتخاب کن');const min=S.cur.cfg.madmanEnabled&&S.cur.cfg.outsiderMode==='random2'&&S.cur.cfg.doubleMode==='team'?4:3;if(S.players.length-HOST_REMOVE_IDS.length<min)return toast('با این حذف، تعداد بازیکنان از حداقل مجاز کمتر می‌شود');const names=HOST_REMOVE_IDS.map(i=>S.players[i]);hostModal("<h2>تأیید حذف بازیکن‌ها</h2><p>این بازیکن‌ها حذف شوند؟ دور جاری حفظ می‌شود.</p><p><b>"+names.map(esc).join('، ') +"</b></p><p>دور جاری بدون امتیاز لغو می‌شود.</p><div class='host-foot'><button class='btn alt' onclick='choosePlayersToRemove()'>بازگشت</button><button class='btn' onclick='applyPlayersRemoval()'>حذف و ادامه بازی</button></div>")}
 function remapRoundPlayers(oldPlayers,newPlayers){
  const g=S.g;if(!g||!Array.isArray(oldPlayers)||!Array.isArray(newPlayers))return;
+ if(!Array.isArray(g.roleSeen))g.roleSeen=[];
+ if(!g.roleCurrent&&Number.isInteger(g.ri))g.roleCurrent=oldPlayers[g.ri]||null;
  const map=oldPlayers.map(p=>newPlayers.indexOf(p)),n=newPlayers.length;
  const ix=i=>Number.isInteger(i)&&i>=0?(map[i]>=0?map[i]:Math.min(i,Math.max(0,n-1))):i;
  const many=a=>(a||[]).map(ix).filter(i=>Number.isInteger(i)&&i>=0&&i<n);
