@@ -321,6 +321,29 @@ function load(){try{return JSON.parse(localStorage.getItem('bm_players')||'[]')}
 function save(){try{localStorage.setItem('bm_players',JSON.stringify(S.roster))}catch(e){}}
 function loadPicks(){try{const a=JSON.parse(localStorage.getItem('bm_picks')||'[]');return Array.isArray(a)?a.filter(id=>CATS.some(c=>c.id===id)):[]}catch(e){return[]}}
 function savePicks(){try{localStorage.setItem('bm_picks',JSON.stringify(S.picks))}catch(e){}}
+
+/* حافظه‌ی مستقل کلمات هر دسته؛ تا پایان چرخه، هیچ کلمه‌ای دوباره انتخاب نمی‌شود. */
+const WORD_HISTORY_KEY='bm_word_history_v1';
+function loadWordHistory(){try{const h=JSON.parse(localStorage.getItem(WORD_HISTORY_KEY)||'{}');return h&&typeof h==='object'&&!Array.isArray(h)?h:{}}catch(e){return{}}}
+function saveWordHistory(h){try{localStorage.setItem(WORD_HISTORY_KEY,JSON.stringify(h));return true}catch(e){return false}}
+function pickUnusedWord(category){
+ const groups=category.g.filter(Array.isArray);
+ const words=[...new Set(groups.flat().filter(w=>typeof w==='string'&&w.length))];
+ if(!words.length)return{grp:groups[0]||[],word:null};
+ const all=new Set(words),history=loadWordHistory(),record=history[category.id]||{};
+ const used=new Set((Array.isArray(record.used)?record.used:[]).filter(w=>all.has(w)));
+ const last=typeof record.last==='string'?record.last:'';
+ let remaining=words.filter(w=>!used.has(w));
+ if(!remaining.length){used.clear();remaining=words.slice()}
+ let eligible=remaining.length>1&&last?remaining.filter(w=>w!==last):remaining;
+ if(!eligible.length)eligible=remaining;
+ const word=eligible[Math.random()*eligible.length|0];
+ used.add(word);
+ history[category.id]={used:[...used],last:word};
+ saveWordHistory(history);
+ const grp=groups.find(g=>g.includes(word))||groups[0];
+ return{grp,word};
+}
 /* S.roster = فهرست بازیکنان صفحه‌ی اصلی؛ S.players و S.scores = بازیِ در حال اجرا
    S.cat = 'random' (همه) | 'custom' (انتخاب دلخواه از S.picks) | شناسه‌ی یک دسته */
 const S={screen:'home',tab:'game',view:'',roster:load().slice(0,10),players:[],cat:'random',picks:loadPicks(),scores:{},eliminated:[],cfg:loadCfg(),cur:null,g:null,sel:null,hostPinDraft:''};
@@ -421,13 +444,13 @@ function startRound(){
  const id=cand[Math.random()*cand.length|0];S.cur.last=id;
  const c=CATS.find(x=>x.id===id);
  const n=S.players.length;
- const grp=c.g[Math.random()*c.g.length|0];
+ const pickedWord=pickUnusedWord(c),grp=pickedWord.grp,word=pickedWord.word;
  let impCount=S.cur.cfg.outsiderMode==='random2'?(S.cur.cfg.doubleMode==='team'?2:(Math.random()<0.5?1:2)):1;
  if(S.cur.cfg.madmanEnabled)impCount=Math.min(impCount,n-2);
  const imps=chooseOutsiders(impCount);
  const available=[...Array(n).keys()].filter(i=>!imps.includes(i));
  const madman=S.cur.cfg.madmanEnabled&&available.length>1?sh(available)[0]:null;
- S.g={cat:c,grp:grp,word:grp[Math.random()*grp.length|0],imp:imps[0],imps,madman,madmanCaught:false,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
+ S.g={cat:c,grp:grp,word,imp:imps[0],imps,madman,madmanCaught:false,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
  getImg(c.id,S.g.word);
  go('pass')}
 const pairs=()=>{const o=S.g.order,n=o.length;return o.map((a,k)=>[a,o[(k+1)%n]])};
