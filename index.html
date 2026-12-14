@@ -41,7 +41,7 @@ p{margin:.4em 0;color:var(--mu)}
 .catic{width:42px;height:42px;border-radius:50%;background:var(--card2);color:var(--acx);display:grid;place-items:center;flex:none}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:16px;margin:12px 0}
 .row{display:flex;gap:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.player-list{display:grid;gap:8px;margin-top:12px}.player-row{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:15px;padding:7px 9px}.player-row .player-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}.player-order{display:flex;gap:5px;flex:none}.player-order button{width:34px;height:34px;border:0;border-radius:10px;background:var(--bd);color:var(--tx);display:grid;place-items:center;padding:0;cursor:pointer}.player-order button:disabled{opacity:.25}.home-tools{display:flex;justify-content:flex-start;margin:12px 0 4px}.home-tool{width:62px;height:62px;border-radius:18px;border:1px solid var(--bd);background:var(--card);color:var(--tx);display:grid;place-items:center;gap:1px;font:inherit;font-size:.68rem;cursor:pointer}.home-tool svg{width:25px;height:25px;color:var(--acx)}.pin-modal-input{width:100%;text-align:center;direction:ltr;font-size:1.5rem;letter-spacing:.35em}
 .chip{background:var(--card2);border-radius:999px;padding:6px 8px 6px 14px;display:inline-flex;gap:8px;align-items:center}
 .chip button{background:var(--bd);border:0;color:var(--tx);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
 input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:12px 14px;font:inherit;font-size:1rem}
@@ -156,7 +156,8 @@ home:`<path d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><path d='M9 22V1
 chart:`<path d='M18 20V10M12 20V4M6 20v-6'/>`,
 book:`<path d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/>`,
 hist:`<path d='M3 12a9 9 0 1 0 3-6.7L3 8'/><path d='M3 3v5h5'/><path d='M12 7v5l4 2'/>`,
-save:`<path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/><path d='M17 21v-8H7v8M7 3v5h8'/>`,
+save:`<path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/><path d='M17 21v-8H7v8M7 3v5h8'/>",
+settings:`<circle cx='12' cy='12' r='3'/><path d='m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z'/>`,
 trash:`<path d='M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6'/>`,
 users:`<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/>`,
 arrow:`<path d='M7 7h10v10M7 17 17 7'/>`,
@@ -396,6 +397,9 @@ function add(){const el=$('#nm');const v=el.value.trim();if(!v)return;
  if(S.roster.includes(v))return toast('این نام تکراری است');
  S.roster.push(v);save();el.value='';go('home',true);$('#nm').focus()}
 function rm(i){S.roster.splice(i,1);save();go('home',true)}
+function moveRosterPlayer(i,d){const j=i+d;if(i<0||j<0||i>=S.roster.length||j>=S.roster.length)return;[S.roster[i],S.roster[j]]=[S.roster[j],S.roster[i]];save();go('home',true)}
+function moveActivePlayer(i,d){const j=i+d;if(i<0||j<0||i>=S.players.length||j>=S.players.length)return;[S.players[i],S.players[j]]=[S.players[j],S.players[i]];finishHostChange('ترتیب بازیکنان تغییر کرد')}
+function orderButtons(i,len,fn){return `<span class='player-order'><button onclick='${fn}(${i},-1)' aria-label='انتقال به بالا' ${i===0?'disabled':''}>${ic('arrow',17)}</button><button onclick='${fn}(${i},1)' aria-label='انتقال به پایین' ${i===len-1?'disabled':''}>${ic('arrowl',17)}</button></span>`}
 /* random / custom: حالت انتخاب؛ در حالت custom کلیک روی یک موضوع آن را اضافه یا کم می‌کند */
 function pickCat(id){
  if(id==='random'||id==='custom')S.cat=id;
@@ -406,13 +410,10 @@ function pickCat(id){
 const poolOf=cat=>{const all=CATS.map(c=>c.id);const p=Array.isArray(cat)?cat:(cat==='random'||cat==='custom'?all:[cat]);const ok=p.filter(id=>all.includes(id));return ok.length?ok:all};
 function newGame(){
  if(S.roster.length<3||noTopic())return;
- const hostPin=String(S.hostPinDraft||'').replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
- if(!/^\d{2}$/.test(hostPin)){ $('#hostPin')?.focus(); return toast('ابتدا رمز گرداننده را دقیقاً با دو رقم وارد کنید'); }
- S.hostPinDraft=hostPin;
  if(S.cfg.madmanEnabled&&S.cfg.outsiderMode==='random2'&&S.cfg.doubleMode==='team'&&S.roster.length<4)return toast('برای حالت دو نفوذی هم‌تیمی همراه با دیوانه حداقل ۴ بازیکن لازم است');
- S.players=[...S.roster];S.eliminated=[];S.scores={};
- S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null,hostPin,outsiderCycle:[]};
- S.hostPinDraft=''; persist();startRound()}
+ hostModal(`<h2>رمز گرداننده</h2><p>برای شروع بازی یک رمز دو رقمی تعیین کن. این رمز برای مدیریت بازی لازم است.</p><input id='newGamePin' class='pin-modal-input' type='tel' inputmode='numeric' maxlength='2' autocomplete='off' placeholder='مثلاً ۴۲' oninput="this.value=this.value.replace(/[^0-9۰-۹٠-٩]/g,'').slice(0,2)" onkeydown="if(event.key==='Enter')confirmNewGame()"><div class='host-foot'><button class='btn alt' onclick='closeHostModal()'>انصراف</button><button class='btn' onclick='confirmNewGame()'>شروع بازی</button></div>`);
+ setTimeout(()=>document.getElementById('newGamePin')?.focus(),80)}
+function confirmNewGame(){const hostPin=normalizeHostPin(document.getElementById('newGamePin')?.value);if(!/^\d{2}$/.test(hostPin))return toast('رمز باید دقیقاً دو رقم باشد');S.players=[...S.roster];S.eliminated=[];S.scores={};S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null,hostPin,outsiderCycle:[]};closeHostModal();persist();startRound()}
 /* موضوع هر دور از میان موضوع‌های مجاز؛ در صورت امکان هیچ‌وقت دو بار پشت‌سرهم تکراری نیست */
 function weightedOutsiderIndex(excluded=[]){
  const names=S.players,n=names.length;
@@ -521,7 +522,7 @@ function hostModal(html){let old=document.getElementById('hostModal');if(old)old
 function closeHostModal(){const d=document.getElementById('hostModal');if(d)d.remove()}
 function openHostModal(){if(!S.cur)return;hostModal("<h2>مدیریت گرداننده</h2><p>رمز دو رقمی را وارد کن.</p><input id='hostPinEntry' type='password' inputmode='numeric' maxlength='2' pattern='[0-9۰-۹٠-٩]{2}' autocomplete='off' placeholder='••' onkeydown=\"if(event.key==='Enter')verifyHostPin()\"><button class='btn big' onclick='verifyHostPin()'>تأیید رمز</button><button class='ghost' onclick='closeHostModal()'>انصراف</button>");setTimeout(()=>{const e=document.getElementById('hostPinEntry');if(e)e.focus()},80)}
 function normalizeHostPin(v){return String(v||'').replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])}
-function verifyHostPin(){const el=document.getElementById('hostPinEntry'),pin=normalizeHostPin(el&&el.value);if(!/^\d{2}$/.test(pin))return toast('رمز باید دقیقاً دو رقم باشد');if(pin!==String(S.cur.hostPin||''))return toast('رمز گرداننده اشتباه است');hostModal("<h2>مدیریت گرداننده</h2><div class='host-actions'><button class='btn' onclick='confirmVoidRound()'>لغو دور جاری بدون ثبت امتیاز</button><button class='btn alt' onclick='confirmCancelEntireGame()'>لغو کامل بازی</button><button class='btn alt' onclick='choosePlayersToRemove()'>حذف بازیکن‌ها</button><button class='btn alt' onclick='openAddPlayer()'>افزودن بازیکن جدید</button><button class='btn alt' onclick='choosePlayerToRename()'>ویرایش نام بازیکن</button></div><button class='ghost' onclick='closeHostModal()'>بستن</button>")}
+function verifyHostPin(){const el=document.getElementById('hostPinEntry'),pin=normalizeHostPin(el&&el.value);if(!/^\d{2}$/.test(pin))return toast('رمز باید دقیقاً دو رقم باشد');if(pin!==String(S.cur.hostPin||''))return toast('رمز گرداننده اشتباه است');hostModal("<h2>مدیریت گرداننده</h2><div class='host-actions'><button class='btn' onclick='confirmVoidRound()'>لغو دور جاری بدون ثبت امتیاز</button><button class='btn alt' onclick='confirmCancelEntireGame()'>لغو کامل بازی</button><button class='btn alt' onclick='choosePlayersToRemove()'>حذف بازیکن‌ها</button><button class='btn alt' onclick='openAddPlayer()'>افزودن بازیکن جدید</button><button class='btn alt' onclick='choosePlayerToRename()'>ویرایش نام بازیکن</button><button class='btn alt' onclick='choosePlayerOrder()'>تغییر ترتیب بازیکنان</button></div><button class='ghost' onclick='closeHostModal()'>بستن</button>")}
 function confirmCancelEntireGame(){hostModal("<h2>لغو کامل بازی</h2><p>کل بازی جاری لغو و از فهرست بازی‌های ذخیره‌شده حذف می‌شود. امتیازها و روند این بازی قابل بازیابی نخواهد بود. فهرست بازیکنان صفحه اصلی باقی می‌ماند.</p><div class='host-foot'><button class='btn alt' onclick='openHostModal()'>بازگشت</button><button class='btn' onclick='cancelEntireGame()'>تأیید لغو کامل</button></div>")}
 function cancelEntireGame(){if(!S.cur)return closeHostModal();const next=loadSaves().filter(x=>String(x.id)!==String(S.cur.id));if(!writeSaves(next))return toast('لغو بازی انجام نشد؛ حافظه گوشی در دسترس نیست');clearTimer();S.cur=null;S.g=null;S.players=[];S.eliminated=[];S.scores={};closeHostModal();S.tab='game';go('home');toast('بازی به‌طور کامل لغو شد')}
 function confirmVoidRound(){hostModal("<h2>لغو دور جاری</h2><p>این دور بدون ثبت هیچ امتیازی لغو شود؟</p><div class='host-foot'><button class='btn alt' onclick='openHostModal()'>بازگشت</button><button class='btn' onclick=\"closeHostModal();voidCurrentRound('دور جاری لغو شد؛ امتیازی ثبت نشد.')\">تأیید لغو</button></div>")}
@@ -531,7 +532,8 @@ function finishHostChange(message){S.cur.done++;closeHostModal();if(S.cur.done>=
 function applyPlayersRemoval(){const ids=HOST_REMOVE_IDS.slice().sort((a,b)=>b-a);if(!ids.length)return closeHostModal();const names=ids.map(i=>S.players[i]);ids.forEach(i=>{const removed=S.players.splice(i,1)[0];if(!S.eliminated.includes(removed))S.eliminated.push(removed)});finishHostChange(names.join('، ')+' حذف شدند')}
 function openAddPlayer(){hostModal("<h2>افزودن بازیکن جدید</h2><p>نام بازیکن جدید را وارد کن.</p><input id='hostNewName' type='text' maxlength='14' autocomplete='off' placeholder='نام بازیکن' onkeydown=\"if(event.key==='Enter')addHostPlayer()\"><div class='host-foot'><button class='btn alt' onclick='openHostModal()'>بازگشت</button><button class='btn' onclick='addHostPlayer()'>افزودن</button></div>");setTimeout(()=>document.getElementById('hostNewName')?.focus(),80)}
 function addHostPlayer(){const el=document.getElementById('hostNewName'),name=(el?.value||'').trim();if(!name)return toast('نام بازیکن را وارد کن');if(S.players.length>=10)return toast('حداکثر ۱۰ بازیکن فعال مجاز است');if(S.players.concat(S.eliminated||[]).includes(name))return toast('این نام قبلاً در بازی وجود دارد');S.players.push(name);S.scores[name]=0;finishHostChange(name+' اضافه شد')}
-function choosePlayerToRename(){const rows=S.players.map((p,i)=>`<button class='btn alt' style='width:100%;margin:4px 0' onclick="editHostPlayer(${i})">${esc(p)}</button>`).join('');hostModal(`<h2>ویرایش نام بازیکن</h2><p>بازیکن موردنظر را انتخاب کن.</p>${rows}<button class='ghost' onclick='openHostModal()'>بازگشت</button>`)}
+function choosePlayerToRename(){const rows=S.players.map((p,i)=>`<button class='btn alt' style='width:100%;margin:4px 0' onclick="editHostPlayer(${i})">${fa(i+1)}. ${esc(p)}</button>`).join('');hostModal(`<h2>ویرایش نام بازیکن</h2><p>بازیکن موردنظر را انتخاب کن.</p>${rows}<button class='ghost' onclick='openHostModal()'>بازگشت</button>`)}
+function choosePlayerOrder(){const rows=S.players.map((p,i)=>`<div class='player-row'><span class='player-name'>${fa(i+1)}. ${esc(p)}</span>${orderButtons(i,S.players.length,'moveActivePlayer')}</div>`).join('');hostModal(`<h2>ترتیب بازیکنان</h2><p>با فلش‌ها جایگاه هر بازیکن را عوض کن. با هر تغییر، دور جاری بدون امتیاز لغو و دور بعد با ترتیب جدید شروع می‌شود.</p><div class='player-list'>${rows}</div><button class='ghost' onclick='openHostModal()'>بازگشت</button>`)}
 function editHostPlayer(i){if(!Number.isInteger(i)||i<0||i>=S.players.length)return;const old=S.players[i];hostModal(`<h2>ویرایش نام</h2><p>نام جدید برای <b>${esc(old)}</b> وارد کن.</p><input id='hostEditName' type='text' maxlength='14' value="${esc(old)}" autocomplete='off' onkeydown="if(event.key==='Enter')applyHostRename(${i})"><div class='host-foot'><button class='btn alt' onclick='choosePlayerToRename()'>بازگشت</button><button class='btn' onclick='applyHostRename(${i})'>ذخیره</button></div>`);setTimeout(()=>{const e=document.getElementById('hostEditName');if(e){e.focus();e.select()}},80)}
 function applyHostRename(i){if(!Number.isInteger(i)||i<0||i>=S.players.length)return;const el=document.getElementById('hostEditName'),name=(el?.value||'').trim(),old=S.players[i];if(!name)return toast('نام جدید را وارد کن');if(name!==old&&(S.players.some((p,j)=>j!==i&&p===name)||(S.eliminated||[]).includes(name)))return toast('این نام قبلاً در بازی وجود دارد');if(name===old)return openHostModal();S.scores[name]=S.scores[old]||0;delete S.scores[old];S.players[i]=name;if(Array.isArray(S.cur?.outsiderCycle))S.cur.outsiderCycle=S.cur.outsiderCycle.map(p=>p===old?name:p);const ri=S.roster.indexOf(old);if(ri>=0){S.roster[ri]=name;save()}finishHostChange('نام '+old+' به '+name+' تغییر کرد')}
 function voidCurrentRound(message){
@@ -555,12 +557,7 @@ game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:S.cat==='custom
 <h2 class='sec'>بازیکنان<span class='count'>${fa(S.roster.length)} از ۸</span></h2>
 <section class='card'>
 <div class='row'><input id='nm' maxlength='14' placeholder='نام بازیکن…' autocomplete='off' onkeydown='if(event.key===String.fromCharCode(69)+String.fromCharCode(110)+String.fromCharCode(116)+String.fromCharCode(101)+String.fromCharCode(114))add()'><button class='btn sq' onclick='add()' aria-label='افزودن'>${ic('plus',24)}</button></div>
-<div class='chips'>${S.roster.map((p,i)=>`<span class='chip'>${esc(p)}<button aria-label='حذف' onclick='rm(${i})'>${ic('x',14)}</button></span>`).join('')}</div>
-</section>
-<h2 class='sec'>رمز گرداننده</h2>
-<section class='card'>
-<p>قبل از شروع بازی، یک رمز دو رقمی وارد کنید. برای لغو دور یا حذف بازیکن در حین بازی لازم است.</p>
-<input id='hostPin' type='tel' inputmode='numeric' maxlength='2' autocomplete='off' placeholder='مثلاً ۴۲' value='${esc(S.hostPinDraft||'')}' style='width:100%;text-align:center;direction:ltr;font-size:1.4rem;letter-spacing:.35em' oninput="S.hostPinDraft=this.value.replace(/[^0-9۰-۹٠-٩]/g,'').slice(0,2);this.value=S.hostPinDraft">
+<div class='player-list'>${S.roster.map((p,i)=>`<div class='player-row'><span class='player-name'>${fa(i+1)}. ${esc(p)}</span>${orderButtons(i,S.roster.length,'moveRosterPlayer')}<button class='player-order' style='border:0;background:transparent' aria-label='حذف ${esc(p)}' onclick='rm(${i})'>${ic('x',18)}</button></div>`).join('')}</div>
 </section>
 <h2 class='sec'>دسته‌بندی</h2>
 <div class='cats'>
@@ -569,7 +566,7 @@ game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:S.cat==='custom
 ${CATS.map(c=>{const on=S.cat==='custom'?S.picks.includes(c.id):S.cat===c.id;return `<button class='cat ${on?'on':''}' data-c='${c.id}' onclick='pickCat(this.dataset.c)'><span class='ct'>${ic(c.i,24)}</span>${c.n}</button>`}).join('')}
 </div>
 ${S.cat==='custom'?`<p>موضوع‌هایی را که می‌خواهید روشن کنید. هر دور یکی از آن‌ها تصادفی می‌آید و دو دور پشت‌سرهم یک موضوع نمی‌آید.${S.picks.length===0?` <b style='color:var(--bad)'>هنوز موضوعی انتخاب نکرده‌اید.</b>`:''}</p>`:''}
-<h2 class='sec'>تنظیمات بازی</h2><section class='card'><p>همه تنظیمات بازی در یک صفحه</p><button class='btn big' onclick='openSettings()'>${ic('settings',20)}باز کردن تنظیمات بازی</button><p>حالت فعلی: <b>${S.cfg.outsiderMode==='random2'?'شانسی: یک یا دو نفر بیرون از ماجرا':'یک نفر بیرون از ماجرا'}</b></p></section>
+<div class='home-tools'><button class='home-tool' onclick='openSettings()'>${ic('settings',25)}<span>تنظیمات</span></button></div>
 <p>بازی بعد از هر دور خودکار ذخیره می‌شود. حداکثر ۵ بازی نگه داشته می‌شود و بازی‌های قبلی در بخش «قبلی‌ها» هستند. عکس و لوگوی بعضی کلمه‌ها از اینترنت گرفته می‌شود.</p>`},
 scores:()=>{if(!S.cur)return `
 <h2 class='sec'>جدول امتیازها</h2><div class='card stage'>${tile('trophy','mu')}<p>هنوز بازی‌ای در جریان نیست. یک بازی جدید بسازید یا از بخش «قبلی‌ها» یک بازی را ادامه دهید.</p></div>`;
