@@ -333,11 +333,11 @@ const CREDIT=`<div class='credit'>ساخته‌شده توسط <b><bdi dir='ltr'
 function loadSaves(){try{const a=JSON.parse(localStorage.getItem('bm_saves')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function writeSaves(a){try{localStorage.setItem('bm_saves',JSON.stringify(a));return true}catch(e){return false}}
 function persist(){const c=S.cur;if(!c)return;
- const rec={id:c.id,players:S.players,eliminated:S.eliminated||[],scores:S.scores,done:c.done,total:c.total,cfg:c.cfg,cat:c.cat,last:c.last||null,hostPin:c.hostPin||null,finished:c.done>=c.total,updated:Date.now()};
+ const rec={id:c.id,players:S.players,eliminated:S.eliminated||[],scores:S.scores,done:c.done,total:c.total,cfg:c.cfg,cat:c.cat,last:c.last||null,hostPin:c.hostPin||null,outsiderCycle:c.outsiderCycle||[],finished:c.done>=c.total,updated:Date.now()};
  const a=loadSaves().filter(x=>x.id!==c.id);a.unshift(rec);a.sort((x,y)=>y.updated-x.updated);writeSaves(a.slice(0,5))}
 function resume(id){const r=loadSaves().find(x=>x.id===id);if(!r||r.finished)return;
  S.players=[...r.players];S.eliminated=[...(r.eliminated||[])];S.scores=Object.assign({},r.scores);
- S.cur={id:r.id,total:r.total,done:r.done,cfg:Object.assign({},CFGDEF,r.cfg),cat:r.cat,last:r.last||null,hostPin:r.hostPin||null};if(!S.cur.hostPin){const pin=prompt('برای این بازی ذخیره‌شده یک رمز دو رقمی برای گرداننده تعیین کن:');if(!/^\d{2}$/.test(pin||''))return toast('رمز باید دقیقاً دو رقم باشد');S.cur.hostPin=pin}startRound()}
+ S.cur={id:r.id,total:r.total,done:r.done,cfg:Object.assign({},CFGDEF,r.cfg),cat:r.cat,last:r.last||null,hostPin:r.hostPin||null,outsiderCycle:[...(r.outsiderCycle||[])]};if(!S.cur.hostPin){const pin=prompt('برای این بازی ذخیره‌شده یک رمز دو رقمی برای گرداننده تعیین کن:');if(!/^\d{2}$/.test(pin||''))return toast('رمز باید دقیقاً دو رقم باشد');S.cur.hostPin=pin}startRound()}
 function delSave(id){const a=loadSaves(),next=a.filter(x=>String(x.id)!==String(id));if(next.length===a.length)return toast('این بازی در فهرست پیدا نشد');if(!writeSaves(next))return toast('حذف بازی انجام نشد؛ حافظه‌ی گوشی در دسترس نیست');go('home',true);toast('بازی با موفقیت حذف شد')}
 function saveExit(){persist();S.tab='saves';go('home');toast('بازی ذخیره شد')}
 
@@ -388,9 +388,33 @@ function newGame(){
  S.hostPinDraft=hostPin;
  if(S.cfg.madmanEnabled&&S.cfg.outsiderMode==='random2'&&S.cfg.doubleMode==='team'&&S.roster.length<4)return toast('برای حالت دو نفوذی هم‌تیمی همراه با دیوانه حداقل ۴ بازیکن لازم است');
  S.players=[...S.roster];S.eliminated=[];S.scores={};
- S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null,hostPin};
+ S.cur={id:Date.now(),total:S.cfg.rounds,done:0,cfg:Object.assign({},S.cfg),cat:S.cat==='custom'?[...S.picks]:S.cat,last:null,hostPin,outsiderCycle:[]};
  S.hostPinDraft=''; persist();startRound()}
 /* موضوع هر دور از میان موضوع‌های مجاز؛ در صورت امکان هیچ‌وقت دو بار پشت‌سرهم تکراری نیست */
+function weightedOutsiderIndex(excluded=[]){
+ const names=S.players,n=names.length;
+ if(!n)return -1;
+ let seen=new Set((S.cur.outsiderCycle||[]).filter(name=>names.includes(name)));
+ if(seen.size>=n)seen.clear();
+ const floor=1/(3*n);
+ const unselectedCount=n-seen.size;
+ const unselectedWeight=(1-seen.size*floor)/unselectedCount;
+ const options=names.map((name,index)=>({name,index,weight:seen.has(name)?floor:unselectedWeight}))
+  .filter(item=>!excluded.includes(item.index));
+ const total=options.reduce((sum,item)=>sum+item.weight,0);
+ if(!options.length||total<=0)return -1;
+ let roll=Math.random()*total,chosen=options[options.length-1];
+ for(const item of options){roll-=item.weight;if(roll<0){chosen=item;break}}
+ if(!seen.has(chosen.name))seen.add(chosen.name);
+ if(seen.size>=n)seen.clear();
+ S.cur.outsiderCycle=[...seen];
+ return chosen.index;
+}
+function chooseOutsiders(count){
+ const chosen=[];
+ while(chosen.length<count){const index=weightedOutsiderIndex(chosen);if(index<0)break;chosen.push(index)}
+ return chosen;
+}
 function startRound(){
  const pool=poolOf(S.cur.cat);
  let cand=pool.filter(id=>id!==S.cur.last);if(!cand.length)cand=pool;
@@ -400,7 +424,7 @@ function startRound(){
  const grp=c.g[Math.random()*c.g.length|0];
  let impCount=S.cur.cfg.outsiderMode==='random2'?(S.cur.cfg.doubleMode==='team'?2:(Math.random()<0.5?1:2)):1;
  if(S.cur.cfg.madmanEnabled)impCount=Math.min(impCount,n-2);
- const imps=sh([...Array(n).keys()]).slice(0,impCount);
+ const imps=chooseOutsiders(impCount);
  const available=[...Array(n).keys()].filter(i=>!imps.includes(i));
  const madman=S.cur.cfg.madmanEnabled&&available.length>1?sh(available)[0]:null;
  S.g={cat:c,grp:grp,word:grp[Math.random()*grp.length|0],imp:imps[0],imps,madman,madmanCaught:false,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
@@ -486,7 +510,7 @@ function openAddPlayer(){hostModal("<h2>افزودن بازیکن جدید</h2><
 function addHostPlayer(){const el=document.getElementById('hostNewName'),name=(el?.value||'').trim();if(!name)return toast('نام بازیکن را وارد کن');if(S.players.length>=10)return toast('حداکثر ۱۰ بازیکن فعال مجاز است');if(S.players.concat(S.eliminated||[]).includes(name))return toast('این نام قبلاً در بازی وجود دارد');S.players.push(name);S.scores[name]=0;finishHostChange(name+' اضافه شد')}
 function choosePlayerToRename(){const rows=S.players.map((p,i)=>`<button class='btn alt' style='width:100%;margin:4px 0' onclick="editHostPlayer(${i})">${esc(p)}</button>`).join('');hostModal(`<h2>ویرایش نام بازیکن</h2><p>بازیکن موردنظر را انتخاب کن.</p>${rows}<button class='ghost' onclick='openHostModal()'>بازگشت</button>`)}
 function editHostPlayer(i){if(!Number.isInteger(i)||i<0||i>=S.players.length)return;const old=S.players[i];hostModal(`<h2>ویرایش نام</h2><p>نام جدید برای <b>${esc(old)}</b> وارد کن.</p><input id='hostEditName' type='text' maxlength='14' value="${esc(old)}" autocomplete='off' onkeydown="if(event.key==='Enter')applyHostRename(${i})"><div class='host-foot'><button class='btn alt' onclick='choosePlayerToRename()'>بازگشت</button><button class='btn' onclick='applyHostRename(${i})'>ذخیره</button></div>`);setTimeout(()=>{const e=document.getElementById('hostEditName');if(e){e.focus();e.select()}},80)}
-function applyHostRename(i){if(!Number.isInteger(i)||i<0||i>=S.players.length)return;const el=document.getElementById('hostEditName'),name=(el?.value||'').trim(),old=S.players[i];if(!name)return toast('نام جدید را وارد کن');if(name!==old&&(S.players.some((p,j)=>j!==i&&p===name)||(S.eliminated||[]).includes(name)))return toast('این نام قبلاً در بازی وجود دارد');if(name===old)return openHostModal();S.scores[name]=S.scores[old]||0;delete S.scores[old];S.players[i]=name;const ri=S.roster.indexOf(old);if(ri>=0){S.roster[ri]=name;save()}finishHostChange('نام '+old+' به '+name+' تغییر کرد')}
+function applyHostRename(i){if(!Number.isInteger(i)||i<0||i>=S.players.length)return;const el=document.getElementById('hostEditName'),name=(el?.value||'').trim(),old=S.players[i];if(!name)return toast('نام جدید را وارد کن');if(name!==old&&(S.players.some((p,j)=>j!==i&&p===name)||(S.eliminated||[]).includes(name)))return toast('این نام قبلاً در بازی وجود دارد');if(name===old)return openHostModal();S.scores[name]=S.scores[old]||0;delete S.scores[old];S.players[i]=name;if(Array.isArray(S.cur?.outsiderCycle))S.cur.outsiderCycle=S.cur.outsiderCycle.map(p=>p===old?name:p);const ri=S.roster.indexOf(old);if(ri>=0){S.roster[ri]=name;save()}finishHostChange('نام '+old+' به '+name+' تغییر کرد')}
 function voidCurrentRound(message){
  S.cur.done++;
  if(S.cur.done>=S.cur.total){persist();go('home');toast(message+' بازی به پایان رسید')}
