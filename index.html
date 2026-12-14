@@ -41,7 +41,7 @@ p{margin:.4em 0;color:var(--mu)}
 .catic{width:42px;height:42px;border-radius:50%;background:var(--card2);color:var(--acx);display:grid;place-items:center;flex:none}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:16px;margin:12px 0}
 .row{display:flex;gap:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.player-list{display:grid;gap:8px;margin-top:12px}.player-row{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:15px;padding:7px 9px;transition:background .12s,transform .12s}.player-row.drag-over{background:var(--bd);transform:scale(1.015)}.player-row .player-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}.drag-handle{width:38px;height:38px;flex:none;border:0;border-radius:11px;background:var(--bd);color:var(--tx);display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.drag-handle:active{cursor:grabbing}.drag-handle svg{pointer-events:none}.home-settings{width:52px;height:52px;flex:none;border-radius:16px;border:1px solid var(--bd);background:var(--card);color:var(--acx);display:grid;place-items:center;cursor:pointer}.home-settings svg{width:26px;height:26px}.pin-modal-input{width:100%;text-align:center;direction:ltr;font-size:1.5rem;letter-spacing:.35em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.player-list{display:grid;gap:8px;margin-top:12px}.player-row{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:15px;padding:7px 9px;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s,opacity .18s;will-change:transform}.player-row.drag-source{opacity:.22}.player-row.drag-placeholder{background:transparent;border:2px dashed var(--ac);box-sizing:border-box;min-height:54px}.drag-ghost{position:fixed;z-index:99999;left:0;top:0;pointer-events:none;opacity:.96;box-shadow:0 18px 45px #0008;transform:translate3d(-200vw,-200vh,0) scale(1.035);border:1px solid var(--ac);border-radius:15px;background:var(--card2);padding:7px 9px;display:flex;align-items:center;gap:10px;box-sizing:border-box}.drag-ghost .drag-handle{cursor:grabbing}.player-row .player-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}.drag-handle{width:38px;height:38px;flex:none;border:0;border-radius:11px;background:var(--bd);color:var(--tx);display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.drag-handle:active{cursor:grabbing}.drag-handle svg{pointer-events:none}.home-settings{width:54px;height:54px;flex:none;border-radius:17px;border:1px solid var(--ac);background:var(--ac);color:var(--on);display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 16px #0003}.home-settings svg{width:29px;height:29px;stroke-width:2.4}.home-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}.home-head .sec{margin:0;flex:1}.pin-modal-input{width:100%;text-align:center;direction:ltr;font-size:1.5rem;letter-spacing:.35em}
 .chip{background:var(--card2);border-radius:999px;padding:6px 8px 6px 14px;display:inline-flex;gap:8px;align-items:center}
 .chip button{background:var(--bd);border:0;color:var(--tx);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
 input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:12px 14px;font:inherit;font-size:1rem}
@@ -400,7 +400,41 @@ function add(){const el=$('#nm');const v=el.value.trim();if(!v)return;
  if(S.roster.includes(v))return toast('این نام تکراری است');
  S.roster.push(v);save();el.value='';go('home',true);$('#nm').focus()}
 function rm(i){S.roster.splice(i,1);save();go('home',true)}
-function dragPlayerStart(kind,index,event){if(event.button!==undefined&&event.button!==0)return;event.preventDefault();if(PLAYER_DRAG)return;PLAYER_DRAG={kind,index};const move=e=>{if(!PLAYER_DRAG)return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-player-index]');document.querySelectorAll('.player-row.drag-over').forEach(x=>x.classList.remove('drag-over'));if(el)el.classList.add('drag-over')};const end=e=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',end);document.removeEventListener('pointercancel',end);document.querySelectorAll('.player-row.drag-over').forEach(x=>x.classList.remove('drag-over'));const st=PLAYER_DRAG;PLAYER_DRAG=null;if(!st)return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-player-index]');if(!el)return;const to=Number(el.dataset.playerIndex),list=st.kind==='roster'?S.roster:S.players;if(!Number.isInteger(to)||to<0||to>=list.length||to===st.index)return;const item=list.splice(st.index,1)[0];list.splice(to,0,item);if(st.kind==='roster'){save();go('home',true)}else choosePlayerOrder()};document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',end,{once:true});document.addEventListener('pointercancel',end,{once:true})}
+function dragPlayerStart(kind,index,event){
+ if(event.button!==undefined&&event.button!==0)return;
+ event.preventDefault();if(PLAYER_DRAG)return;
+ const list=kind==='roster'?S.roster:S.players;if(!list||index<0||index>=list.length)return;
+ if(kind==='active'&&!HOST_ORIGINAL_ORDER)HOST_ORIGINAL_ORDER=[...S.players];
+ const row=event.currentTarget.closest('.player-row'),rect=row.getBoundingClientRect();
+ const placeholder=document.createElement('div');placeholder.className='player-row drag-placeholder';placeholder.style.height=rect.height+'px';placeholder.dataset.playerIndex='placeholder';
+ const ghost=row.cloneNode(true);ghost.classList.add('drag-ghost');ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';document.body.appendChild(ghost);
+ row.after(placeholder);row.classList.add('drag-source');
+ PLAYER_DRAG={kind,index,row,placeholder,ghost,offsetY:event.clientY-rect.top};
+ const paint=(x,y)=>{ghost.style.transform='translate3d('+Math.round(rect.left)+'px,'+Math.round(y-PLAYER_DRAG.offsetY)+'px,0) scale(1.035)'};
+ paint(event.clientX,event.clientY);
+ const move=e=>{
+  if(!PLAYER_DRAG)return;e.preventDefault();paint(e.clientX,e.clientY);
+  const rows=[...document.querySelectorAll('.player-list .player-row:not(.drag-source):not(.drag-placeholder)')];
+  let target=null,after=false;
+  for(const candidate of rows){const r=candidate.getBoundingClientRect();if(e.clientY<r.top+r.height/2){target=candidate;after=false;break}target=candidate;after=true}
+  if(target){if(after){if(target.nextSibling!==placeholder)target.after(placeholder)}else if(target!==placeholder.nextSibling)target.before(placeholder)}
+  else {const container=row.parentElement;if(container&&placeholder.parentElement!==container)container.appendChild(placeholder)}
+ };
+ const finish=(e,cancel=false)=>{
+  document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cancelDrag);
+  const st=PLAYER_DRAG;PLAYER_DRAG=null;if(!st)return;
+  st.ghost.remove();st.row.classList.remove('drag-source');
+  if(cancel){st.placeholder.replaceWith(st.row);if(kind==='active')HOST_ORIGINAL_ORDER=null;return}
+  st.placeholder.replaceWith(st.row);
+  const ordered=[...st.row.parentElement.querySelectorAll('.player-row[data-player-index]')].map(el=>Number(el.dataset.playerIndex));
+  if(ordered.length===list.length&&ordered.every(Number.isInteger)){
+   const reordered=ordered.map(i=>list[i]);list.splice(0,list.length,...reordered);
+  }
+  if(kind==='roster'){save();go('home',true)}else choosePlayerOrder();
+ };
+ const up=e=>finish(e,false),cancelDrag=e=>finish(e,true);
+ document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up,{once:true});document.addEventListener('pointercancel',cancelDrag,{once:true});
+}
 function dragHandle(kind,index){return `<button class='drag-handle' type='button' aria-label='کشیدن برای جابه‌جایی' title='برای جابه‌جایی بکش' onpointerdown='dragPlayerStart("${kind}",${index},event)'>${ic('grip',21)}</button>`}
 /* random / custom: حالت انتخاب؛ در حالت custom کلیک روی یک موضوع آن را اضافه یا کم می‌کند */
 function pickCat(id){
@@ -554,9 +588,9 @@ const when=t=>{const d=new Date(t);return d.toLocaleDateString('fa-IR')+' – '+
 
 const HOME={
 game:()=>{const cur=S.cat==='random'?{n:'تصادفی',i:'shuf'}:S.cat==='custom'?{n:'انتخابی ('+fa(S.picks.length)+')',i:'check'}:CATS.find(x=>x.id===S.cat);return `
-<h2 class='sec'>آماده‌ی بازی؟</h2>
+<div class='home-head'><h2 class='sec'>آماده‌ی بازی؟</h2><button class='home-settings' onclick='openSettings()' aria-label='تنظیمات بازی' title='تنظیمات بازی'>${ic('settings',29)}</button></div>
 <div class='stats'>
-<div class='stat y'><div><span class='lbl'>بازیکنان</span><small>حداقل ۳ نفر</small></div><div class='r2'><span class='num'>${fa(S.roster.length)}</span><span class='badge'>${ic('arrow',22)}</span><button class='home-settings' onclick='openSettings()' aria-label='تنظیمات بازی' title='تنظیمات بازی'>${ic('settings',26)}</button></div></div>
+<div class='stat y'><div><span class='lbl'>بازیکنان</span><small>حداقل ۳ نفر</small></div><div class='r2'><span class='num'>${fa(S.roster.length)}</span><span class='badge'>${ic('arrow',22)}</span></div></div>
 <div class='stat'><div><span class='lbl'>دسته‌بندی</span><small>انتخاب‌شده</small></div><div class='r2'><span class='val'>${cur.n}</span><span class='catic'>${ic(cur.i,22)}</span></div></div>
 </div>
 <h2 class='sec'>بازیکنان<span class='count'>${fa(S.roster.length)} از ۸</span></h2>
