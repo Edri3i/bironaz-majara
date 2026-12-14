@@ -588,7 +588,7 @@ function remapRoundPlayers(oldPlayers,newPlayers){
  g.voteSel=many(g.voteSel);
  if(Array.isArray(g.caughtImps))g.caughtImps=many(g.caughtImps);
  if(Array.isArray(g.roleSeen))g.roleSeen=g.roleSeen.filter(p=>newPlayers.includes(p));
- if(!newPlayers.includes(g.roleCurrent)||g.roleSeen.includes(g.roleCurrent))g.roleCurrent=newPlayers.find(p=>!g.roleSeen.includes(p))||null;
+ if(S.screen==='pass'||!newPlayers.includes(g.roleCurrent)||g.roleSeen.includes(g.roleCurrent))g.roleCurrent=newPlayers.find(p=>!g.roleSeen.includes(p))||null;
  g.ri=g.roleSeen?.length||0;
  if(Number.isInteger(g.vi))g.vi=ix(g.vi);
 }
