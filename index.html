@@ -156,12 +156,14 @@ home:`<path d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><path d='M9 22V1
 chart:`<path d='M18 20V10M12 20V4M6 20v-6'/>`,
 book:`<path d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/>`,
 hist:`<path d='M3 12a9 9 0 1 0 3-6.7L3 8'/><path d='M3 3v5h5'/><path d='M12 7v5l4 2'/>`,
-save:`<path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/><path d='M17 21v-8H7v8M7 3v5h8'/>",
+save:`<path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/><path d='M17 21v-8H7v8M7 3v5h8'/>`,
 settings:`<circle cx='12' cy='12' r='3'/><path d='m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z'/>`,
 trash:`<path d='M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6'/>`,
 users:`<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/>`,
 arrow:`<path d='M7 7h10v10M7 17 17 7'/>`,
 arrowl:`<path d='M19 12H5M12 19l-7-7 7-7'/>`,
+up:`<path d='m18 15-6-6-6 6'/>`,
+down:`<path d='m6 9 6 6 6-6'/>`,
 phone:`<rect width='14' height='20' x='5' y='2' rx='2'/><path d='M12 18h.01'/>`,
 eyeoff:`<path d='M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61'/><path d='m2 2 20 20'/>`,
 shield:`<path d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/><path d='m9 12 2 2 4-4'/>`,
@@ -399,7 +401,7 @@ function add(){const el=$('#nm');const v=el.value.trim();if(!v)return;
 function rm(i){S.roster.splice(i,1);save();go('home',true)}
 function moveRosterPlayer(i,d){const j=i+d;if(i<0||j<0||i>=S.roster.length||j>=S.roster.length)return;[S.roster[i],S.roster[j]]=[S.roster[j],S.roster[i]];save();go('home',true)}
 function moveActivePlayer(i,d){const j=i+d;if(i<0||j<0||i>=S.players.length||j>=S.players.length)return;[S.players[i],S.players[j]]=[S.players[j],S.players[i]];finishHostChange('ترتیب بازیکنان تغییر کرد')}
-function orderButtons(i,len,fn){return `<span class='player-order'><button onclick='${fn}(${i},-1)' aria-label='انتقال به بالا' ${i===0?'disabled':''}>${ic('arrow',17)}</button><button onclick='${fn}(${i},1)' aria-label='انتقال به پایین' ${i===len-1?'disabled':''}>${ic('arrowl',17)}</button></span>`}
+function orderButtons(i,len,fn){return `<span class='player-order'><button onclick='${fn}(${i},-1)' aria-label='انتقال به بالا' ${i===0?'disabled':''}>${ic('up',17)}</button><button onclick='${fn}(${i},1)' aria-label='انتقال به پایین' ${i===len-1?'disabled':''}>${ic('down',17)}</button></span>`}
 /* random / custom: حالت انتخاب؛ در حالت custom کلیک روی یک موضوع آن را اضافه یا کم می‌کند */
 function pickCat(id){
  if(id==='random'||id==='custom')S.cat=id;
