@@ -490,7 +490,7 @@ function startRound(){
  const imps=chooseOutsiders(impCount);
  const available=[...Array(n).keys()].filter(i=>!imps.includes(i));
  const madman=S.cur.cfg.madmanEnabled&&available.length>1?sh(available)[0]:null;
- S.g={cat:c,grp:grp,word,imp:imps[0],imps,madman,madmanCaught:false,ri:0,vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
+ S.g={cat:c,grp:grp,word,imp:imps[0],imps,madman,madmanCaught:false,ri:0,roleSeen:[],roleCurrent:S.players[0],vi:0,votes:[],qi:0,order:sh([...Array(n).keys()])};
  getImg(c.id,S.g.word);
  go('pass')}
 const pairs=()=>{const o=S.g.order,n=o.length;return o.map((a,k)=>[a,o[(k+1)%n]])};
@@ -500,7 +500,8 @@ function goVpass(){go('vpass')}
 function goVsel(){go('vsel')}
 function goReveal(){go('reveal')}
 function goHome(){go('home')}
-function nextRole(){S.g.ri++;S.g.ri>=S.players.length?go('ask'):go('pass')}
+function rolePlayerIndex(){return S.players.indexOf(S.g?.roleCurrent)}
+function nextRole(){const g=S.g;if(!g)return;const current=g.roleCurrent;if(current&&!g.roleSeen.includes(current))g.roleSeen.push(current);const next=S.players.find(p=>!g.roleSeen.includes(p));g.ri=g.roleSeen.length;if(!next)go('ask');else{g.roleCurrent=next;go('pass')}}
 function nextQ(){S.g.qi++;go('ask')}
 function newRound(){S.g.order=sh(S.g.order);S.g.qi=0;go('ask')}
 function paintVoteSelection(){const a=S.g.voteSel||[];document.querySelectorAll('.opt.vote').forEach(b=>b.classList.toggle('on',a.includes(Number(b.dataset.i))));const ok=$('#ok');if(ok)ok.disabled=a.length===0}
@@ -584,7 +585,9 @@ function remapRoundPlayers(oldPlayers,newPlayers){
  g.votes=votes;
  g.voteSel=many(g.voteSel);
  if(Array.isArray(g.caughtImps))g.caughtImps=many(g.caughtImps);
- if(Number.isInteger(g.ri))g.ri=ix(g.ri);
+ if(Array.isArray(g.roleSeen))g.roleSeen=g.roleSeen.filter(p=>newPlayers.includes(p));
+ if(!newPlayers.includes(g.roleCurrent)||g.roleSeen.includes(g.roleCurrent))g.roleCurrent=newPlayers.find(p=>!g.roleSeen.includes(p))||null;
+ g.ri=g.roleSeen?.length||0;
  if(Number.isInteger(g.vi))g.vi=ix(g.vi);
 }
 function finishHostChange(message){closeHostModal();persist();go(S.screen,true);toast(message+'؛ دور جاری حفظ شد')}
@@ -663,16 +666,16 @@ ${CFGROWS.map(r=>`<div class='set'><span class='lb'>${r[1]}</span><span class='s
 </section>`},
 
 
-pass:()=>{const g=S.g;return `${prog(g.ri,S.players.length)}
+pass:()=>{const g=S.g,ri=rolePlayerIndex();return `${prog(g.ri,S.players.length)}
 <p style='text-align:center'><span class='pill'>دور ${fa(S.cur.done+1)} از ${fa(S.cur.total)}</span></p>
-<div class='card stage'>${tile('phone','mu')}<h1>گوشی را بده به <em>${P(g.ri)}</em></h1>
-<p>فقط ${P(g.ri)} حق دیدن صفحه‌ی بعد را دارد. بقیه چشم‌هایشان را ببندند!</p>
+<div class='card stage'>${tile('phone','mu')}<h1>گوشی را بده به <em>${P(ri)}</em></h1>
+<p>فقط ${P(ri)} حق دیدن صفحه‌ی بعد را دارد. بقیه چشم‌هایشان را ببندند!</p>
 <button class='btn big' onclick='goRole()'>آماده‌ام، نقشم را نشان بده</button></div>`},
 
-role:()=>{const g=S.g,out=(g.imps||[g.imp]).includes(g.ri),mad=g.madman===g.ri;return `${prog(g.ri+1,S.players.length)}
-<p style='text-align:center;margin:0'>${P(g.ri)}</p>
+role:()=>{const g=S.g,ri=rolePlayerIndex(),out=(g.imps||[g.imp]).includes(ri),mad=g.madman===ri;return `${prog(g.ri+1,S.players.length)}
+<p style='text-align:center;margin:0'>${P(ri)}</p>
 ${out?`<div class='role out'>${tile('eyeoff','bad')}<h1>تو بیرون از ماجرایی!</h1>
-${S.cur.cfg.doubleMode==='team'&&g.imps.length===2?`<p>هم‌تیمی تو: <b>${esc(S.players[g.imps.find(i=>i!==g.ri)])}</b></p><p>با هم همکاری کنید؛ هویت شما برای بقیه مخفی است.</p>`:''}
+${S.cur.cfg.doubleMode==='team'&&g.imps.length===2?`<p>هم‌تیمی تو: <b>${esc(S.players[g.imps.find(i=>i!==ri)])}</b></p><p>با هم همکاری کنید؛ هویت شما برای بقیه مخفی است.</p>`:''}
 <p>کلمه را نمی‌دانی. فقط دسته‌بندی را می‌دانی:</p><span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span>
 <p>وانمود کن می‌دانی و قبل از لو رفتن حدس بزن!</p></div>`
 :mad?`<div class='role mad'>${tile('laugh','mu')}<h1>تو دیوانه‌ای!</h1><p>کلمه‌ی مخفی را می‌دانی، اما هدفت این است که بقیه به تو رأی بدهند.</p><div class='word'>${esc(g.word)}</div>${imgBox(g.cat.id,g.word)}${hintBox(g.cat.id,g.word)}<p>اگر در رأی‌گیری بیشترین رأی معتبر را بگیری، برنده می‌شوی.</p><span class='pill'>${ic(g.cat.i,16)}${g.cat.n}</span></div>`
