@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, feature/random-double-outsiders]
+    branches: [main, feature/random-double-outsiders, chah-mobarik]
   workflow_dispatch:
 
 permissions:
