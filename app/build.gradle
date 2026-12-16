@@ -9,12 +9,12 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId 'ir.bironaz.majara'
+        applicationId 'ir.razino.chahmobarak'
         minSdk 24
         targetSdk 34
         // Keep Android's installed-app version in sync with the GitHub APK release tag.
-        versionCode 1000 + releaseRunNumber
-        versionName "1.0.${releaseRunNumber}"
+        versionCode 2000 + releaseRunNumber
+        versionName "1.0.${releaseRunNumber}-chah-mobarik"
     }
 
     buildTypes {
@@ -42,7 +42,7 @@ android {
     // نام فایل خروجی APK
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = 'biron-az-majara.apk'
+            outputFileName = 'chah-mobarik.apk'
         }
     }
 }
