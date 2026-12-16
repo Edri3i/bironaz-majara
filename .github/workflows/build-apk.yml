@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, feature/random-double-outsiders]
+    branches: [main, feature/random-double-outsiders, chah-mobarik]
   workflow_dispatch:
 
 permissions:
@@ -56,4 +56,12 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: نسخه ${{ github.run_number }}
+          files: app/build/outputs/apk/debug/*.apk
+
+      - name: Publish Chah Mobarak release
+        if: github.ref == 'refs/heads/chah-mobarik'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: chah-mobarik-v1.0.${{ github.run_number }}
+          name: نسخه چاه مبارک ${{ github.run_number }}
           files: app/build/outputs/apk/debug/*.apk
